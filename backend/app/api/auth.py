@@ -248,6 +248,8 @@ def verify_auth_otp(
 
         session = create_auth_session(database, user_id, data.remember_me)
         return _serialize_session(session, data.session_transport, response)
+    except (OtpRateLimited, OtpProviderNotConfigured, OtpDeliveryFailed) as error:
+        raise _provider_http_error(error)
     except ValueError as error:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
 

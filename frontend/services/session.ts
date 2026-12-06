@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 
 const LEGACY_ACCESS_TOKEN_KEY = "arthiq_access_token";
 const REFRESH_TOKEN_KEY = "arthiq_refresh_token";
+const EXPLICIT_LOGOUT_KEY = "arthiq_explicit_logout";
 
 let accessTokenInMemory: string | null = null;
 let refreshTokenInMemory: string | null = null;
@@ -19,6 +20,18 @@ export type AuthTokens = {
 
 export function setAccessTokenInMemory(token: string | null): void {
   accessTokenInMemory = token;
+}
+
+export async function markExplicitlyLoggedOut(): Promise<void> {
+  await AsyncStorage.setItem(EXPLICIT_LOGOUT_KEY, "true");
+}
+
+export async function clearExplicitLogoutMarker(): Promise<void> {
+  await AsyncStorage.removeItem(EXPLICIT_LOGOUT_KEY);
+}
+
+export async function hasExplicitLogoutMarker(): Promise<boolean> {
+  return (await AsyncStorage.getItem(EXPLICIT_LOGOUT_KEY)) === "true";
 }
 
 export async function getStoredAccessToken(): Promise<string | null> {

@@ -4,16 +4,18 @@ Authentication uses FastAPI and MongoDB sessions. Passwords are hashed by the ba
 
 ## Mobile sign-in and account verification
 
-The phone sign-in and signup flows send six-digit codes through Twilio. Set these server environment variables:
+The phone sign-in and signup flows use Twilio Verify for SMS code generation, delivery, and verification. Set these server environment variables:
 
 - `TWILIO_ACCOUNT_SID`
 - `TWILIO_AUTH_TOKEN`
-- Either `TWILIO_FROM_NUMBER` or `TWILIO_MESSAGING_SERVICE_SID`
+- `TWILIO_VERIFY_SERVICE_SID`
 - `AUTH_OTP_EXPIRY_MINUTES`, `AUTH_OTP_RESEND_SECONDS`, and the `AUTH_OTP_MAX_*` rate limits as needed
 
 The app starts Android SMS Retriever before requesting the code when it can read the signing-specific app hash. It falls back to Android SMS User Consent when the hash is unavailable. Web uses WebOTP when the browser supports it; iOS uses the system one-time-code suggestion. Manual entry remains available on every platform. Codes are verified by FastAPI; the client never marks a code as verified on its own.
 
-Each Android signing certificate produces a different SMS Retriever hash. The app includes its current hash in the OTP request; the backend appends it to the Twilio message. Do not hard-code a debug-build hash for production. Android SMS auto-detection requires Google Play Services and a Gradle development/release build; Expo Go is not a verification target for this native listener.
+The app includes its current Android SMS Retriever hash in the OTP request when available, and FastAPI forwards it to Twilio Verify as `AppHash`. Do not hard-code a debug-build hash for production. Android SMS auto-detection requires Google Play Services and a Gradle development/release build; Expo Go is not a verification target for this native listener.
+
+Twilio Verify owns SMS code generation and code validity. FastAPI keeps a separate, expiring challenge identifier to bind the request to its destination and purpose, enforce local attempt/resend limits, and prevent challenge reuse. SMS codes are not stored by ARTHIQ. Twilio Verify service validity and account-level rate limits also apply.
 
 ## Email verification and password recovery
 
@@ -38,4 +40,4 @@ Email verification and password-reset requests fail closed if SMTP is not config
 
 ## Local status
 
-The local `backend/.env` is machine-only and ignored by Git. At the last configuration audit, Twilio and SMTP values were not set. Mobile OTP, email verification, and password reset therefore remain unavailable until the owner configures provider credentials. No test code or placeholder path bypasses verification.
+The local `backend/.env` is machine-only and ignored by Git. The latest runtime configuration check found Twilio Verify incomplete, so no live SMS request was made. SMTP configuration was not revalidated in this implementation pass. No test code or placeholder path bypasses verification.

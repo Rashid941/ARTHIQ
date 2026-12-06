@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Keyboard,
@@ -24,6 +25,23 @@ import { getStoredAccessToken } from "../../services/session";
 
 const settingsCopy = {
   en: {
+    accountSecurity: "Account & Security",
+    accountOwner: "Account name",
+    email: "Email address",
+    mobile: "Mobile number",
+    emailVerification: "Email verification",
+    mobileVerification: "Mobile verification",
+    verified: "Verified",
+    notVerified: "Not verified",
+    statusUnavailable: "Status unavailable",
+    noMobile: "No mobile number on file",
+    security: "Session security",
+    sessionSecurityHint: "Signing out asks the server to revoke this session and clears credentials saved on this device.",
+    signOut: "Sign out",
+    confirmSignOut: "Sign out of this ARTHIQ account on this device?",
+    confirmSignOutAction: "Confirm sign out",
+    keepSignedIn: "Cancel",
+    signingOut: "Signing out...",
     businessProfile: "Business Profile",
     businessName: "Business name",
     businessType: "Business type",
@@ -70,6 +88,23 @@ const settingsCopy = {
     loadingTargets: "Loading sales targets...",
   },
   hinglish: {
+    accountSecurity: "Account & Security",
+    accountOwner: "Account name",
+    email: "Email address",
+    mobile: "Mobile number",
+    emailVerification: "Email verification",
+    mobileVerification: "Mobile verification",
+    verified: "Verified",
+    notVerified: "Verified nahi hai",
+    statusUnavailable: "Status available nahi hai",
+    noMobile: "Mobile number account par nahi hai",
+    security: "Session security",
+    sessionSecurityHint: "Sign out karne par server se session revoke karne ki request aur is device ke saved credentials clear honge.",
+    signOut: "Sign out",
+    confirmSignOut: "Is device par ARTHIQ account se sign out karna hai?",
+    confirmSignOutAction: "Sign out confirm karo",
+    keepSignedIn: "Cancel",
+    signingOut: "Sign out ho raha hai...",
     businessProfile: "Business Profile",
     businessName: "Business name",
     businessType: "Business type",
@@ -116,6 +151,23 @@ const settingsCopy = {
     loadingTargets: "Sales targets load ho rahe hain...",
   },
   hi: {
+    accountSecurity: "अकाउंट और सुरक्षा",
+    accountOwner: "अकाउंट नाम",
+    email: "ईमेल पता",
+    mobile: "मोबाइल नंबर",
+    emailVerification: "ईमेल सत्यापन",
+    mobileVerification: "मोबाइल सत्यापन",
+    verified: "सत्यापित",
+    notVerified: "सत्यापित नहीं",
+    statusUnavailable: "स्थिति उपलब्ध नहीं",
+    noMobile: "अकाउंट पर मोबाइल नंबर नहीं है",
+    security: "सेशन सुरक्षा",
+    sessionSecurityHint: "साइन आउट करने पर सर्वर से इस सेशन को रद्द करने का अनुरोध होगा और इस डिवाइस के सेव credentials हटेंगे।",
+    signOut: "साइन आउट",
+    confirmSignOut: "क्या इस डिवाइस पर ARTHIQ अकाउंट से साइन आउट करना है?",
+    confirmSignOutAction: "साइन आउट की पुष्टि करें",
+    keepSignedIn: "रद्द करें",
+    signingOut: "साइन आउट हो रहा है...",
     businessProfile: "व्यवसाय प्रोफ़ाइल",
     businessName: "व्यवसाय का नाम",
     businessType: "व्यवसाय का प्रकार",
@@ -164,11 +216,14 @@ const settingsCopy = {
 };
 
 export default function SettingsScreen() {
+  const router = useRouter();
   const { colors } = useTheme();
   const { language, setLanguage, t } = useLanguage();
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, logout } = useAuth();
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusedInputTarget = React.useRef<number | null>(null);
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const bringFocusedInputAboveKeyboard = () => {
     if (Platform.OS !== "android" || focusedInputTarget.current === null) return;
@@ -201,6 +256,13 @@ export default function SettingsScreen() {
     settingsCopy.en;
 
   const businesses = user?.businesses ?? [];
+  const verificationStatus = (value: boolean | null | undefined) =>
+    value === true ? text.verified : value === false ? text.notVerified : text.statusUnavailable;
+  const confirmLogout = async () => {
+    setLoggingOut(true);
+    await logout();
+    router.replace("/(auth)/login");
+  };
   const [selectedBusinessIndex, setSelectedBusinessIndex] = useState(0);
   const business = businesses[selectedBusinessIndex];
   const businessId = business?.business_id;
@@ -624,6 +686,88 @@ export default function SettingsScreen() {
         >
           {t("settingsDescription")}
         </Text>
+
+        <View
+          style={[
+            styles.section,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 18 }]}>
+            {text.accountSecurity}
+          </Text>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{text.accountOwner}</Text>
+          <Text style={[styles.fieldValue, { color: colors.text }]}>{user?.owner_name || "—"}</Text>
+          <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{text.email}</Text>
+          <Text style={[styles.fieldValue, { color: colors.text }]}>{user?.email || "—"}</Text>
+          <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{text.mobile}</Text>
+          <Text style={[styles.fieldValue, { color: colors.text }]}>{user?.phone_masked || text.noMobile}</Text>
+          <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{text.emailVerification}</Text>
+          <Text
+            accessibilityLabel={`${text.emailVerification}: ${verificationStatus(user?.email_verified)}`}
+            style={[styles.fieldValue, { color: colors.text }]}
+          >
+            {verificationStatus(user?.email_verified)}
+          </Text>
+          <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{text.mobileVerification}</Text>
+          <Text
+            accessibilityLabel={`${text.mobileVerification}: ${verificationStatus(user?.phone_verified)}`}
+            style={[styles.fieldValue, { color: colors.text }]}
+          >
+            {verificationStatus(user?.phone_verified)}
+          </Text>
+          <View style={[styles.fieldDivider, { backgroundColor: colors.border, marginTop: 18 }]} />
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{text.security}</Text>
+          <Text style={[styles.readOnlyNote, { color: colors.textSecondary, marginTop: 0 }]}>
+            {text.sessionSecurityHint}
+          </Text>
+          {confirmingLogout ? (
+            <View style={[styles.confirmBox, { backgroundColor: colors.dangerSoft, marginTop: 14 }]}>
+              <Text style={[styles.confirmText, { color: colors.text }]}>{text.confirmSignOut}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={text.confirmSignOutAction}
+                accessibilityState={{ disabled: loggingOut }}
+                disabled={loggingOut}
+                onPress={() => void confirmLogout()}
+                style={[styles.confirmButton, { backgroundColor: colors.danger }]}
+              >
+                <Text style={styles.primaryButtonText}>
+                  {loggingOut ? text.signingOut : text.confirmSignOutAction}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={text.keepSignedIn}
+                disabled={loggingOut}
+                onPress={() => setConfirmingLogout(false)}
+                style={styles.keepButton}
+              >
+                <Text style={[styles.secondaryButtonText, { color: colors.text }]}>
+                  {text.keepSignedIn}
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={text.signOut}
+              onPress={() => setConfirmingLogout(true)}
+              style={[
+                styles.secondaryButton,
+                { borderColor: colors.danger, backgroundColor: colors.dangerSoft, marginTop: 14 },
+              ]}
+            >
+              <Text style={[styles.secondaryButtonText, { color: colors.danger }]}>
+                {text.signOut}
+              </Text>
+            </Pressable>
+          )}
+        </View>
 
         {businesses.length > 1 ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>{businesses.map((entry, index) => <Pressable key={entry.business_id} accessibilityRole="button" accessibilityState={{ selected: selectedBusinessIndex === index }} onPress={() => setSelectedBusinessIndex(index)} style={{ minHeight: 42, justifyContent: "center", paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: selectedBusinessIndex === index ? colors.primary : colors.border, backgroundColor: selectedBusinessIndex === index ? colors.primarySoft : colors.surface }}><Text style={{ color: selectedBusinessIndex === index ? colors.primary : colors.text, fontWeight: "600" }}>{entry.business_name}</Text></Pressable>)}</View> : null}
 

@@ -157,6 +157,13 @@ def get_user_profile(user_id: ObjectId):
     user = db.users.find_one({
         "_id": user_id,
         "is_active": True,
+    }, {
+        "owner_name": 1,
+        "full_name": 1,
+        "email": 1,
+        "phone": 1,
+        "email_verified": 1,
+        "phone_verified": 1,
     })
 
     if not user:
@@ -192,9 +199,13 @@ def get_user_profile(user_id: ObjectId):
                 "role": membership["role"],
             })
 
+    phone = user.get("phone")
     return {
         "user_id": str(user["_id"]),
         "owner_name": user.get("owner_name") or user.get("full_name", ""),
         "email": user["email"],
+        "email_verified": user.get("email_verified") if isinstance(user.get("email_verified"), bool) else None,
+        "phone_verified": user.get("phone_verified") if isinstance(user.get("phone_verified"), bool) else None,
+        "phone_masked": f"***{phone[-4:]}" if isinstance(phone, str) and len(phone) >= 4 else None,
         "businesses": businesses,
     }

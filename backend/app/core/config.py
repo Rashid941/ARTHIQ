@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     TWILIO_ACCOUNT_SID: str | None = None
     TWILIO_AUTH_TOKEN: str | None = None
+    TWILIO_VERIFY_SERVICE_SID: str | None = None
     TWILIO_FROM_NUMBER: str | None = None
     TWILIO_MESSAGING_SERVICE_SID: str | None = None
     AUTH_OTP_SMS_APP_HASH: str | None = None
@@ -64,7 +65,7 @@ def sms_provider_configured() -> bool:
     return bool(
         settings.TWILIO_ACCOUNT_SID
         and settings.TWILIO_AUTH_TOKEN
-        and (settings.TWILIO_FROM_NUMBER or settings.TWILIO_MESSAGING_SERVICE_SID)
+        and settings.TWILIO_VERIFY_SERVICE_SID
     )
 
 

@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import hmac
+import json
 import secrets
 import smtplib
 import ssl
@@ -29,6 +30,10 @@ class OtpRateLimited(RuntimeError):
     pass
 
 
+class _TwilioVerifyRejected(RuntimeError):
+    pass
+
+
 def _destination_digest(destination: str) -> str:
     return hmac.new(
         settings.JWT_SECRET_KEY.encode("utf-8"),
@@ -45,19 +50,17 @@ def _code_digest(challenge_id: str, code: str) -> str:
     ).hexdigest()
 
 
-def _send_sms(to_number: str, message: str) -> None:
+def _twilio_verify_request(resource: str, payload: dict[str, str]) -> dict:
     if not sms_provider_configured():
         raise OtpProviderNotConfigured(
-            "SMS verification is unavailable because the Twilio SMS provider is not configured."
+            "SMS verification is unavailable because the Twilio Verify provider is not configured."
         )
 
     account_sid = settings.TWILIO_ACCOUNT_SID
-    endpoint = f"https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json"
-    payload = {"To": to_number, "Body": message}
-    if settings.TWILIO_MESSAGING_SERVICE_SID:
-        payload["MessagingServiceSid"] = settings.TWILIO_MESSAGING_SERVICE_SID
-    else:
-        payload["From"] = settings.TWILIO_FROM_NUMBER
+    service_sid = settings.TWILIO_VERIFY_SERVICE_SID
+    endpoint = (
+        f"https://verify.twilio.com/v2/Services/{service_sid}/{resource}"
+    )
     body = urllib.parse.urlencode(payload).encode("utf-8")
     credentials = base64.b64encode(
         f"{account_sid}:{settings.TWILIO_AUTH_TOKEN}".encode("utf-8")
@@ -75,9 +78,42 @@ def _send_sms(to_number: str, message: str) -> None:
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
             if response.status < 200 or response.status >= 300:
-                raise OtpDeliveryFailed("The SMS provider did not accept the verification message.")
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise OtpDeliveryFailed("The SMS provider could not deliver the verification request.") from error
+                raise OtpDeliveryFailed("The SMS verification provider did not accept the request.")
+            result = json.loads(response.read().decode("utf-8"))
+            if not isinstance(result, dict):
+                raise OtpDeliveryFailed("The SMS verification provider returned an invalid response.")
+            return result
+    except urllib.error.HTTPError as error:
+        if error.code == 429:
+            raise OtpRateLimited("Too many verification attempts. Try again later.") from error
+        if error.code in (400, 404, 410):
+            raise _TwilioVerifyRejected() from error
+        raise OtpDeliveryFailed("The SMS verification provider could not process the request.") from error
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
+        raise OtpDeliveryFailed("The SMS verification provider could not be reached.") from error
+
+
+def _start_twilio_verification(destination: str, app_hash: str | None) -> None:
+    payload = {"To": destination, "Channel": "sms"}
+    if app_hash:
+        payload["AppHash"] = app_hash
+    try:
+        result = _twilio_verify_request("Verifications", payload)
+    except _TwilioVerifyRejected as error:
+        raise OtpDeliveryFailed("The SMS verification provider rejected the request.") from error
+    if result.get("status") != "pending":
+        raise OtpDeliveryFailed("The SMS verification provider did not accept the request.")
+
+
+def _check_twilio_verification(destination: str, code: str) -> bool:
+    try:
+        result = _twilio_verify_request(
+            "VerificationCheck",
+            {"To": destination, "Code": code},
+        )
+    except _TwilioVerifyRejected:
+        return False
+    return result.get("status") == "approved"
 
 
 def _send_email(to_address: str, subject: str, body: str) -> None:
@@ -156,7 +192,7 @@ def request_otp(
             "Email verification is unavailable because SMTP email delivery is not configured."
         )
 
-    code = f"{secrets.randbelow(1_000_000):06d}"
+    code = f"{secrets.randbelow(1_000_000):06d}" if channel == "email" else None
     challenge_id = secrets.token_urlsafe(24)
     expires_at = now + timedelta(minutes=settings.AUTH_OTP_EXPIRY_MINUTES)
     challenge = {
@@ -164,7 +200,8 @@ def request_otp(
         "destination_key": destination_key,
         "channel": channel,
         "purpose": purpose,
-        "code_hash": _code_digest(challenge_id, code),
+        "provider": "twilio_verify" if channel == "sms" else "local",
+        "code_hash": _code_digest(challenge_id, code) if code else None,
         "created_at": now,
         "expires_at": expires_at,
         "attempts": 0,
@@ -177,8 +214,7 @@ def request_otp(
     if deliver:
         try:
             if channel == "sms":
-                suffix = f"\n{app_hash}" if app_hash else ""
-                _send_sms(destination, f"Your ARTHIQ verification code is {code}. It expires in {settings.AUTH_OTP_EXPIRY_MINUTES} minutes.{suffix}")
+                _start_twilio_verification(destination, app_hash)
             else:
                 _send_email(
                     destination,
@@ -187,6 +223,9 @@ def request_otp(
                 )
         except OtpProviderNotConfigured:
             database.auth_otp_challenges.update_one({"_id": challenge_id}, {"$set": {"consumed_at": now, "delivery_status": "unavailable"}})
+            raise
+        except OtpRateLimited:
+            database.auth_otp_challenges.update_one({"_id": challenge_id}, {"$set": {"consumed_at": now, "delivery_status": "rate_limited"}})
             raise
         except OtpDeliveryFailed:
             database.auth_otp_challenges.update_one({"_id": challenge_id}, {"$set": {"consumed_at": now, "delivery_status": "failed"}})
@@ -215,7 +254,16 @@ def verify_otp(database, *, verification_id: str, destination: str, purpose: str
     if not challenge:
         raise ValueError("Verification code is invalid or expired. Request a new code.")
 
-    if not hmac.compare_digest(challenge["code_hash"], _code_digest(verification_id, code)):
+    if challenge.get("provider") == "twilio_verify" and challenge.get("channel") == "sms":
+        valid_code = _check_twilio_verification(destination, code)
+    else:
+        stored_hash = challenge.get("code_hash")
+        valid_code = bool(
+            stored_hash
+            and hmac.compare_digest(stored_hash, _code_digest(verification_id, code))
+        )
+
+    if not valid_code:
         database.auth_otp_challenges.update_one(
             {
                 "_id": verification_id,

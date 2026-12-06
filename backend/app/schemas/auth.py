@@ -59,7 +59,7 @@ class OtpVerifyRequest(BaseModel):
     destination: str = Field(min_length=3, max_length=254)
     channel: Literal["sms", "email"]
     purpose: Literal["login", "signup", "email_verification", "password_reset"]
-    code: str = Field(min_length=4, max_length=10, pattern=r"^[0-9]{4,10}$")
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")
     remember_me: bool = False
     session_transport: Literal["native", "cookie"] = "native"
     new_password: str | None = Field(default=None, min_length=8, max_length=128)

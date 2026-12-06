@@ -10,9 +10,9 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { AuthShell } from "../../components/auth/AuthShell";
 import { AuthButton, AuthCheckbox, AuthField, AuthLink } from "../../components/auth/AuthPrimitives";
-import { AppText } from "../../components/ui/AppText";
+import { AuthText } from "../../components/auth/AuthText";
+import { useAuthTheme } from "../../components/auth/AuthTheme";
 import { useAuth } from "../../contexts/AuthContext";
-import { useTheme } from "../../contexts/ThemeContext";
 import { clearAuthFlow, setAuthFlow } from "../../services/authFlow";
 import { OtpChannel, OtpPurpose, RegisterPayload, requestOtp } from "../../services/auth";
 import { apiRequest } from "../../services/api";
@@ -38,11 +38,11 @@ function PhoneEntry({
   phone: string;
   setPhone: (value: string) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors } = useAuthTheme();
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.phoneField}>
-      <AppText variant="label" style={styles.formLabel}>MOBILE NUMBER</AppText>
+      <AuthText variant="label" style={styles.formLabel}>MOBILE NUMBER</AuthText>
       <View style={styles.phoneRow}>
         <Pressable
           accessibilityRole="button"
@@ -50,7 +50,7 @@ function PhoneEntry({
           onPress={() => setOpen(true)}
           style={[styles.countryButton, { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}
         >
-          <AppText variant="body" style={styles.countryText}>{country.flag} {country.code}</AppText>
+          <AuthText variant="bodySmall" style={styles.countryText}>{country.flag} {country.code}</AuthText>
           <MaterialCommunityIcons name="chevron-down" size={18} color={colors.textSecondary} />
         </Pressable>
         <AuthField
@@ -62,21 +62,22 @@ function PhoneEntry({
           textContentType="telephoneNumber"
           autoComplete="tel-national"
           hideLabel
+          fieldStyle={styles.phoneInputField}
           containerStyle={styles.phoneInput}
         />
       </View>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.modalScrim} onPress={() => setOpen(false)}>
           <View style={[styles.countryModal, { backgroundColor: colors.surface }]}>
-            <AppText variant="title" style={styles.countryTitle}>Choose your country</AppText>
+            <AuthText variant="title" style={styles.countryTitle}>Choose your country</AuthText>
             {COUNTRIES.map((item, index) => (
               <Pressable
                 key={`${item.name}-${item.code}-${index}`}
                 onPress={() => { setCountry(item); setOpen(false); }}
                 style={[styles.countryOption, { borderTopColor: colors.border }]}
               >
-                <AppText variant="body" style={styles.countryOptionText}>{item.flag}  {item.name}</AppText>
-                <AppText variant="label" color={colors.textSecondary}>{item.code}</AppText>
+                <AuthText variant="body" style={styles.countryOptionText}>{item.flag}  {item.name}</AuthText>
+                <AuthText variant="label" color={colors.textSecondary}>{item.code}</AuthText>
               </Pressable>
             ))}
           </View>
@@ -93,7 +94,7 @@ export default function CredentialsScreen() {
   const flow = params.flow === "signup" ? "signup" : "login";
   const isSignup = flow === "signup";
   const isMobileLogin = method === "mobile" && !isSignup;
-  const { colors } = useTheme();
+  const { colors } = useAuthTheme();
   const { login, prepareOtpListener, stopOtpListener } = useAuth();
 
   const [ownerName, setOwnerName] = useState("");
@@ -146,7 +147,7 @@ export default function CredentialsScreen() {
     return "";
   };
 
-  const beginOtp = async (destination: string, channel: OtpChannel, purpose: OtpPurpose, signupDraft?: RegisterPayload) => {
+  const beginOtp = async (destination: string, channel: OtpChannel, purpose: OtpPurpose, signupDraft?: RegisterPayload, countryCode?: string) => {
     const appHash = await prepareOtpListener(channel);
     const requested = await requestOtp(destination, channel, purpose, appHash ?? undefined);
     if (requested.delivery_status !== "provider_accepted") {
@@ -155,6 +156,7 @@ export default function CredentialsScreen() {
     setAuthFlow({
       verificationId: requested.verification_id,
       destination,
+      ...(countryCode ? { countryCode } : {}),
       channel,
       purpose,
       rememberMe,
@@ -179,7 +181,7 @@ export default function CredentialsScreen() {
       if (phoneError) { setError(phoneError); return; }
       try {
         setLoading(true);
-        await beginOtp(phoneE164, "sms", "login");
+        await beginOtp(phoneE164, "sms", "login", undefined, country.code);
       } catch (err) {
         stopOtpListener();
         setError(err instanceof Error ? err.message : "Unable to request a verification code.");
@@ -223,7 +225,7 @@ export default function CredentialsScreen() {
       };
       try {
         setLoading(true);
-        await beginOtp(phoneE164, "sms", "signup", signupDraft);
+        await beginOtp(phoneE164, "sms", "signup", signupDraft, country.code);
       } catch (err) {
         stopOtpListener();
         setError(err instanceof Error ? err.message : "Unable to request a verification code.");
@@ -261,9 +263,8 @@ export default function CredentialsScreen() {
 
   const footer = (
     <View style={styles.footerRow}>
-      <AuthLink label="Back" onPress={() => { stopOtpListener(); clearAuthFlow(); router.replace("/(auth)/login"); }} />
       <View style={styles.footerRight}>
-        <AppText variant="body" color={colors.textSecondary}>{isSignup ? "Already have an account?" : "Need a business account?"}</AppText>
+        <AuthText variant="bodySmall" color={colors.textSecondary}>{isSignup ? "Already have an account?" : "Need a business account?"}</AuthText>
         <AuthLink
           label={isSignup ? "Sign in" : "Create one"}
           onPress={() => {
@@ -276,13 +277,21 @@ export default function CredentialsScreen() {
   );
 
   return (
-    <AuthShell title={title} subtitle={subtitle} footer={footer}>
+    <AuthShell
+      title={title}
+      subtitle={subtitle}
+      titleSize={isSignup ? "medium" : "large"}
+      subtitleVariant={isSignup ? "bodySmall" : "body"}
+      footer={footer}
+      backLabel="Back to welcome"
+      onBack={() => { stopOtpListener(); clearAuthFlow(); router.replace("/(auth)/login"); }}
+    >
       {serverStatus === "failed" ? (
         <View style={[styles.connectionBanner, { backgroundColor: colors.dangerSoft }]}>
           <MaterialCommunityIcons name="alert-circle-outline" size={19} color={colors.danger} />
           <View style={styles.connectionCopy}>
-            <AppText variant="label" color={colors.danger}>ARTHIQ server unavailable</AppText>
-            {serverError ? <AppText variant="caption" color={colors.danger} style={styles.connectionError}>{serverError}</AppText> : null}
+            <AuthText variant="label" color={colors.danger}>ARTHIQ server unavailable</AuthText>
+            {serverError ? <AuthText variant="caption" color={colors.danger} style={styles.connectionError}>{serverError}</AuthText> : null}
           </View>
           <AuthLink label="Retry" onPress={() => void checkServer()} disabled={loading} />
         </View>
@@ -290,7 +299,7 @@ export default function CredentialsScreen() {
 
       {params.reset === "success" ? (
         <View style={[styles.successBox, { backgroundColor: colors.successSoft }]}>
-          <AppText variant="body" color={colors.success}>Password updated. Sign in with your new password.</AppText>
+          <AuthText variant="body" color={colors.success}>Password updated. Sign in with your new password.</AuthText>
         </View>
       ) : null}
 
@@ -341,30 +350,27 @@ export default function CredentialsScreen() {
 
       {error ? (
         <View style={[styles.errorBox, { backgroundColor: colors.dangerSoft }]}>
-          <AppText variant="body" color={colors.danger}>{error}</AppText>
+          <AuthText variant="body" color={colors.danger}>{error}</AuthText>
         </View>
       ) : null}
 
       <AuthButton onPress={() => void handleSubmit()} loading={loading || serverStatus === "checking"} disabled={serverStatus !== "connected"} style={styles.submitButton}>
-        <AppText variant="title" color={colors.textOnPrimary}>{isSignup ? "Continue to verification" : isMobileLogin ? "Send sign-in code" : "Sign in"}</AppText>
+        <AuthText variant="body" color={colors.textOnPrimary} style={styles.buttonLabel}>
+          {isSignup ? "Continue to verification" : isMobileLogin ? "Send sign-in code" : "Sign in"}
+        </AuthText>
       </AuthButton>
-
-      {isSignup ? (
-        <AppText variant="caption" color={colors.muted} style={styles.consentNote}>
-          Your password is kept in temporary app memory until mobile verification, then sent to ARTHIQ through the configured API connection.
-        </AppText>
-      ) : null}
     </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  formLabel: { fontSize: 12, letterSpacing: 1.1, fontWeight: "700", marginBottom: 8 },
+  formLabel: { fontFamily: "Inter_600SemiBold", fontSize: 12, lineHeight: 18, letterSpacing: 0.6, fontWeight: "600", marginBottom: 8 },
   phoneField: { marginBottom: 16 },
-  phoneRow: { flexDirection: "row", alignItems: "flex-end", gap: 9 },
-  countryButton: { minHeight: 54, borderWidth: 1, borderRadius: 13, paddingHorizontal: 11, marginBottom: 0, flexDirection: "row", alignItems: "center", gap: 4 },
-  countryText: { fontSize: 14, fontWeight: "600" },
-  phoneInput: { flex: 1, minWidth: 0 },
+  phoneRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  countryButton: { height: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 11, flexDirection: "row", alignItems: "center", gap: 4 },
+  countryText: { fontFamily: "Inter_600SemiBold", fontSize: 14, lineHeight: 21, fontWeight: "600" },
+  phoneInputField: { flex: 1, minWidth: 0, marginBottom: 0 },
+  phoneInput: { minHeight: 48 },
   modalScrim: { flex: 1, backgroundColor: "rgba(5, 10, 20, 0.55)", alignItems: "center", justifyContent: "center", padding: 22 },
   countryModal: { width: "100%", maxWidth: 420, borderRadius: 20, padding: 18, elevation: 16 },
   countryTitle: { marginBottom: 12 },
@@ -378,7 +384,7 @@ const styles = StyleSheet.create({
   connectionCopy: { flex: 1, gap: 4 },
   connectionError: { lineHeight: 17 },
   submitButton: { marginTop: 20 },
-  footerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 },
-  footerRight: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 7, flexWrap: "wrap" },
-  consentNote: { lineHeight: 18, marginTop: 12 },
+  buttonLabel: { fontFamily: "Inter_600SemiBold", fontWeight: "600", textAlign: "center" },
+  footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 10 },
+  footerRight: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, flexWrap: "wrap" },
 });

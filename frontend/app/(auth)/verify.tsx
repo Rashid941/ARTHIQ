@@ -9,19 +9,25 @@ import {
   View,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { OTPField, OTPStatus } from "react-native-otpkit";
+import type { OTPFieldProps, OTPStatus } from "react-native-otpkit";
 import { useRouter } from "expo-router";
 import { AuthShell } from "../../components/auth/AuthShell";
-import { AuthButton, AuthField, AuthLink } from "../../components/auth/AuthPrimitives";
-import { AppText } from "../../components/ui/AppText";
+import { AuthButton, AuthField } from "../../components/auth/AuthPrimitives";
+import { AuthText } from "../../components/auth/AuthText";
+import { useAuthTheme } from "../../components/auth/AuthTheme";
 import { useAuth } from "../../contexts/AuthContext";
-import { useTheme } from "../../contexts/ThemeContext";
 import { clearAuthFlow, getAuthFlow, setAuthFlow, updateAuthFlow, AuthFlowState } from "../../services/authFlow";
 import { requestOtp, verifyOtp } from "../../services/auth";
 
+function NativeOtpField(props: OTPFieldProps) {
+  if (Platform.OS === "web") return null;
+  const OTPField = (require("react-native-otpkit") as typeof import("react-native-otpkit")).OTPField;
+  return <OTPField {...props} />;
+}
+
 export default function VerifyScreen() {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors } = useAuthTheme();
   const {
     establishSession,
     register,
@@ -60,7 +66,7 @@ export default function VerifyScreen() {
   const detected = flow?.channel === "sms" && otpListenerStatus === "received" && !!otpCode;
   const title = isReset ? "Reset your password." : flow?.channel === "sms" ? "Verify your mobile number." : "Verify your email address.";
   const maskedPhone = flow?.channel === "sms"
-    ? `${flow.destination.match(/^\+\d{1,3}/)?.[0] ?? "+"} ••••• •${flow.destination.replace(/\D/g, "").slice(-4)}`
+    ? `${flow.countryCode ? `${flow.countryCode} ` : ""}••••• •${flow.destination.replace(/\D/g, "").slice(-4)}`
     : null;
   const description = flow?.channel === "email"
     ? `Enter the verification code sent to ${flow.destination}.`
@@ -75,7 +81,7 @@ export default function VerifyScreen() {
     const spin = Animated.loop(Animated.timing(rotation, {
       toValue: 1,
       duration: 950,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== "web",
     }));
     spin.start();
     return () => spin.stop();
@@ -218,17 +224,18 @@ export default function VerifyScreen() {
     router.replace({ pathname: "/(auth)/credentials", params: { method: next === "signup" ? "email" : "mobile", flow: next } });
   };
 
+  const backToSignIn = () => {
+    stopOtpListener();
+    clearAuthFlow();
+    router.replace("/(auth)/credentials?method=email&flow=login");
+  };
+
   const footer = (
     <View style={styles.footerRow}>
-      {flow?.channel === "sms" ? (
-        <AuthLink label="Change phone number" onPress={changePhone} disabled={loading || resending} />
-      ) : (
-        <AuthLink label="Back to sign in" onPress={() => { stopOtpListener(); clearAuthFlow(); router.replace("/(auth)/credentials?method=email&flow=login"); }} disabled={loading || resending} />
-      )}
       <Pressable onPress={() => void resend()} disabled={seconds > 0 || loading || resending} hitSlop={8}>
-        <AppText variant="label" color={seconds > 0 || loading || resending ? colors.muted : colors.primary}>
+        <AuthText variant="label" color={seconds > 0 || loading || resending ? colors.muted : colors.primary}>
           {resending ? "SENDING…" : seconds > 0 ? `RESEND IN ${seconds}s` : "RESEND CODE"}
-        </AppText>
+        </AuthText>
       </Pressable>
     </View>
   );
@@ -247,7 +254,15 @@ export default function VerifyScreen() {
           : "Enter the code below to continue.";
 
   return (
-    <AuthShell title={title} subtitle={description} footer={footer}>
+    <AuthShell
+      title={title}
+      subtitle={description}
+      titleSize="medium"
+      subtitleVariant="bodySmall"
+      footer={footer}
+      backLabel={flow.channel === "sms" ? "Change phone number" : "Back to sign in"}
+      onBack={flow.channel === "sms" ? changePhone : backToSignIn}
+    >
       <View style={styles.statusRow}>
         {detecting || loading ? (
           <Animated.View style={[
@@ -257,13 +272,13 @@ export default function VerifyScreen() {
           ]} />
         ) : (
           <View style={[styles.statusIcon, { backgroundColor: colors.primarySoft }]}>
-            <AppText variant="title" color={colors.primary}>{detected ? "✓" : "•"}</AppText>
+            <AuthText variant="title" color={colors.primary}>{detected ? "✓" : "•"}</AuthText>
           </View>
         )}
-        <AppText variant="body" color={colors.textSecondary} style={styles.statusText}>{statusText}</AppText>
+        <AuthText variant="label" color={colors.textSecondary} style={styles.statusText}>{statusText}</AuthText>
       </View>
 
-      <AppText variant="label" style={styles.codeLabel}>VERIFICATION CODE</AppText>
+      <AuthText variant="label" style={styles.codeLabel}>VERIFICATION CODE</AuthText>
       <View style={styles.codeField}>
         {Platform.OS !== "android" && Platform.OS !== "ios" ? (
           <TextInput
@@ -290,7 +305,7 @@ export default function VerifyScreen() {
             ]}
           />
         ) : (
-          <OTPField
+          <NativeOtpField
             length={6}
             type="numeric"
             value={code}
@@ -309,7 +324,13 @@ export default function VerifyScreen() {
               borderColor: isActive ? colors.primary : colors.borderStrong,
               backgroundColor: colors.surface,
             })}
-            textStyle={{ color: colors.text, fontSize: 21, fontWeight: "700" }}
+            textStyle={{
+              color: colors.text,
+              fontFamily: "SpaceGrotesk_600SemiBold",
+              fontSize: 20,
+              lineHeight: 26,
+              fontWeight: "600",
+            }}
             textInputProps={{
               accessibilityLabel: "Six-digit verification code",
               keyboardType: "number-pad",
@@ -337,18 +358,20 @@ export default function VerifyScreen() {
 
       {error ? (
         <View style={[styles.errorBox, { backgroundColor: colors.dangerSoft }]}>
-          <AppText variant="body" color={colors.danger}>{error}</AppText>
+          <AuthText variant="body" color={colors.danger}>{error}</AuthText>
         </View>
       ) : null}
 
       {flow.deliveryStatus === "not_sent" && !error ? (
         <View style={[styles.errorBox, { backgroundColor: colors.warningSoft }]}>
-          <AppText variant="body" color={colors.warning}>{flow.message || "No code was sent. You can request another code when the timer ends."}</AppText>
+          <AuthText variant="body" color={colors.warning}>{flow.message || "No code was sent. You can request another code when the timer ends."}</AuthText>
         </View>
       ) : null}
 
       <AuthButton onPress={() => void submitCode()} loading={loading} disabled={code.length !== 6} style={styles.verifyButton}>
-        <AppText variant="title" color={colors.textOnPrimary}>{isReset ? "Verify and reset password" : "Verify code"}</AppText>
+        <AuthText variant="body" color={colors.textOnPrimary} style={styles.buttonLabel}>
+          {isReset ? "Verify and reset password" : "Verify code"}
+        </AuthText>
       </AuthButton>
     </AuthShell>
   );
@@ -358,16 +381,18 @@ const styles = StyleSheet.create({
   statusRow: { flexDirection: "row", alignItems: "center", gap: 13, minHeight: 52, marginBottom: 27 },
   progressRing: { width: 40, height: 40, borderRadius: 20, borderWidth: 3.5 },
   statusIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  statusText: { flex: 1, lineHeight: 20 },
-  codeLabel: { fontSize: 12, letterSpacing: 1.1, fontWeight: "700", marginBottom: 11 },
+  statusText: { flex: 1 },
+  codeLabel: { fontFamily: "Inter_600SemiBold", fontSize: 12, lineHeight: 18, letterSpacing: 0.6, fontWeight: "600", marginBottom: 11 },
   codeField: { alignItems: "center", marginBottom: 20, minHeight: 58 },
   webCodeInput: {
     width: 244,
     height: 54,
     borderRadius: 12,
     borderWidth: 1.5,
-    fontSize: 21,
-    fontWeight: "700",
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: "600",
     textAlign: "center",
     letterSpacing: 12,
   },
@@ -375,5 +400,6 @@ const styles = StyleSheet.create({
   passwordToggle: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
   errorBox: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 8 },
   verifyButton: { marginTop: 17 },
-  footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  buttonLabel: { fontFamily: "Inter_600SemiBold", fontWeight: "600", textAlign: "center" },
+  footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
 });

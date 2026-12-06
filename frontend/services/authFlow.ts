@@ -3,6 +3,7 @@ import type { OtpChannel, OtpPurpose, RegisterPayload } from "./auth";
 export type AuthFlowState = {
   verificationId: string | null;
   destination: string;
+  countryCode?: string;
   channel: OtpChannel;
   purpose: OtpPurpose;
   rememberMe: boolean;

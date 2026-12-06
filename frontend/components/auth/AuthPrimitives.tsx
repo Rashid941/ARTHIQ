@@ -9,15 +9,15 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import { AppText } from "../ui/AppText";
-import { useTheme } from "../../contexts/ThemeContext";
+import { AuthText } from "./AuthText";
+import { useAuthTheme } from "./AuthTheme";
 
-export function AuthField({ label, style, onFocus, onBlur, hideLabel = false, endAdornment, containerStyle, ...props }: TextInputProps & { label: string; hideLabel?: boolean; endAdornment?: React.ReactNode; containerStyle?: StyleProp<ViewStyle> }) {
-  const { colors } = useTheme();
+export function AuthField({ label, style, onFocus, onBlur, hideLabel = false, endAdornment, containerStyle, fieldStyle, ...props }: TextInputProps & { label: string; hideLabel?: boolean; endAdornment?: React.ReactNode; containerStyle?: StyleProp<ViewStyle>; fieldStyle?: StyleProp<ViewStyle> }) {
+  const { colors } = useAuthTheme();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.fieldWrap}>
-      {!hideLabel ? <AppText variant="label" style={styles.label}>{label.toUpperCase()}</AppText> : null}
+    <View style={[styles.fieldWrap, fieldStyle]}>
+      {!hideLabel ? <AuthText variant="label" style={styles.label}>{label.toUpperCase()}</AuthText> : null}
       <View style={[styles.inputWrapper, containerStyle]}>
         <TextInput
           {...props}
@@ -59,7 +59,7 @@ export function AuthButton({
   secondary?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors } = useTheme();
+  const { colors } = useAuthTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -89,10 +89,16 @@ export function AuthLink({
   onPress: () => void;
   disabled?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors } = useAuthTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled} hitSlop={8}>
-      <AppText variant="label" color={disabled ? colors.muted : colors.primary}>{label}</AppText>
+      <AuthText
+        variant="bodySmall"
+        color={disabled ? colors.muted : colors.primary}
+        style={styles.linkText}
+      >
+        {label}
+      </AuthText>
     </Pressable>
   );
 }
@@ -106,7 +112,7 @@ export function AuthCheckbox({
   onPress: () => void;
   label: string;
 }) {
-  const { colors } = useTheme();
+  const { colors } = useAuthTheme();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -118,31 +124,33 @@ export function AuthCheckbox({
         styles.checkbox,
         { borderColor: checked ? colors.primary : colors.borderStrong, backgroundColor: checked ? colors.primary : colors.surface },
       ]}>
-        {checked ? <AppText variant="label" color={colors.textOnPrimary}>✓</AppText> : null}
+        {checked ? <AuthText variant="label" color={colors.textOnPrimary}>✓</AuthText> : null}
       </View>
-      <AppText variant="body" color={colors.textSecondary} style={styles.checkboxText}>{label}</AppText>
+      <AuthText variant="bodySmall" color={colors.textSecondary} style={styles.checkboxText}>{label}</AuthText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   fieldWrap: { gap: 8, marginBottom: 16 },
-  label: { fontSize: 12, letterSpacing: 1.1, fontWeight: "700" },
+  label: { fontFamily: "Inter_600SemiBold", fontSize: 12, lineHeight: 18, letterSpacing: 0.6, fontWeight: "600" },
   input: {
     width: "100%",
-    minHeight: 54,
+    height: 48,
     borderWidth: 1,
-    borderRadius: 13,
+    borderRadius: 12,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 0,
+    fontFamily: "Inter_400Regular",
     fontSize: 16,
+    lineHeight: 24,
   },
   inputWrapper: { position: "relative", width: "100%" },
   endAdornment: { position: "absolute", right: 7, top: 0, bottom: 0, justifyContent: "center" },
   button: {
-    minHeight: 56,
+    minHeight: 48,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
@@ -157,4 +165,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkboxText: { flex: 1 },
+  linkText: { fontFamily: "Inter_600SemiBold", fontWeight: "600" },
 });

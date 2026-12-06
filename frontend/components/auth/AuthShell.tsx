@@ -11,8 +11,8 @@ import {
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "../../contexts/ThemeContext";
-import { AppText } from "../ui/AppText";
+import { useAuthTheme } from "./AuthTheme";
+import { AuthText } from "./AuthText";
 import { BrandHeader } from "./BrandHeader";
 
 const BRAND_NAVY = "#0D1322";
@@ -22,8 +22,8 @@ function BrandFact({ icon, title, description }: { icon: string; title: string; 
     <View style={styles.factRow}>
       <MaterialCommunityIcons name={icon as never} size={21} color="#C3C0FF" />
       <View style={styles.factText}>
-        <AppText variant="bodySmall" color="#F8FAFC" style={styles.factTitle}>{title}</AppText>
-        <AppText variant="caption" color="#A7B0C4" style={styles.factDescription}>{description}</AppText>
+        <AuthText variant="bodySmall" color="#F8FAFC" style={styles.factTitle}>{title}</AuthText>
+        <AuthText variant="caption" color="#A7B0C4" style={styles.factDescription}>{description}</AuthText>
       </View>
     </View>
   );
@@ -33,17 +33,27 @@ export function AuthShell({
   children,
   title,
   subtitle,
+  titleSize = "large",
+  subtitleVariant = "body",
   footer,
+  backLabel,
+  onBack,
+  footerTagline,
 }: {
   children: React.ReactNode;
   title: string;
   subtitle: string;
+  titleSize?: "large" | "medium";
+  subtitleVariant?: "body" | "bodySmall";
   footer?: React.ReactNode;
+  backLabel?: string;
+  onBack?: () => void;
+  footerTagline?: boolean;
 }) {
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { colors, isDark, toggleTheme } = useAuthTheme();
   const { width } = useWindowDimensions();
   const desktop = Platform.OS === "web" && width >= 1024;
-  const canvas = isDark ? BRAND_NAVY : "#F7F8FC";
+  const canvas = colors.background;
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: canvas }]}>
@@ -56,8 +66,8 @@ export function AuthShell({
             style={[
               styles.shell,
               desktop && styles.desktopShell,
-              { backgroundColor: desktop ? (isDark ? "#111827" : "#FFFFFF") : canvas },
-              desktop && { borderColor: isDark ? "#30394A" : "#E4E7EF" },
+              { backgroundColor: desktop ? colors.surface : canvas },
+              desktop && { borderColor: colors.border },
             ]}
           >
             {desktop ? (
@@ -70,12 +80,12 @@ export function AuthShell({
                     style={styles.desktopLogo}
                   />
                   <View style={styles.brandCopy}>
-                    <AppText variant="headline" color="#F8FAFC" style={styles.brandTitle}>
+                    <AuthText variant="headline" color="#F8FAFC" style={styles.brandTitle}>
                       Retail operations, made clear.
-                    </AppText>
-                    <AppText variant="bodySmall" color="#A7B0C4" style={styles.brandDescription}>
+                    </AuthText>
+                    <AuthText variant="bodySmall" color="#A7B0C4" style={styles.brandDescription}>
                       Keep sales, stock, GST billing, and customer balances together in one business workspace.
-                    </AppText>
+                    </AuthText>
                   </View>
                 </View>
 
@@ -84,26 +94,49 @@ export function AuthShell({
                   <BrandFact icon="barcode-scan" title="Products and stock" description="Find items quickly and keep inventory current." />
                   <BrandFact icon="shield-check-outline" title="Business access" description="Workspace access follows account permissions." />
                 </View>
-                <AppText variant="caption" color="#848FA5">Business, Made Intelligent.</AppText>
+                <AuthText variant="caption" color="#848FA5">Business, Made Intelligent.</AuthText>
               </View>
             ) : null}
 
             <View style={[styles.main, desktop && styles.desktopMain]}>
               <View style={styles.header}>
                 {desktop ? (
-                  <View style={styles.workspaceLabel}>
-                    <MaterialCommunityIcons name="lock-outline" size={16} color={isDark ? "#C3C0FF" : colors.primary} />
-                    <AppText variant="caption" color={colors.textSecondary}>Workspace authentication</AppText>
+                  <View style={styles.desktopHeaderLeft}>
+                    {onBack ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={backLabel ?? "Go back"}
+                        onPress={onBack}
+                        hitSlop={8}
+                        style={[styles.backButton, { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}
+                      >
+                        <MaterialCommunityIcons name="arrow-left" size={20} color={colors.text} />
+                      </Pressable>
+                    ) : null}
+                    <View style={styles.workspaceLabel}>
+                      <MaterialCommunityIcons name="lock-outline" size={16} color={isDark ? "#C3C0FF" : colors.primary} />
+                      <AuthText variant="caption" color={colors.textSecondary}>Workspace authentication</AuthText>
+                    </View>
                   </View>
                 ) : (
-                  <View style={styles.headerSpacer} />
+                  onBack ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={backLabel ?? "Go back"}
+                      onPress={onBack}
+                      hitSlop={8}
+                      style={[styles.backButton, { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}
+                    >
+                      <MaterialCommunityIcons name="arrow-left" size={20} color={colors.text} />
+                    </Pressable>
+                  ) : <View style={styles.headerSpacer} />
                 )}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Switch to ${isDark ? "light" : "dark"} theme`}
                   onPress={() => void toggleTheme()}
                   hitSlop={10}
-                  style={[styles.themeButton, { backgroundColor: isDark ? "#1A2030" : "#FFFFFF", borderColor: colors.borderStrong }]}
+                  style={[styles.themeButton, { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}
                 >
                   <MaterialCommunityIcons name={isDark ? "white-balance-sunny" : "moon-waning-crescent"} size={19} color={colors.textSecondary} />
                 </Pressable>
@@ -112,16 +145,42 @@ export function AuthShell({
               <View style={[styles.content, desktop && styles.desktopContent]}>
                 <BrandHeader />
                 <View style={styles.heading}>
-                  <AppText variant="display" style={styles.screenTitle}>{title}</AppText>
-                  <AppText variant="body" color={colors.textSecondary} style={styles.subtitle}>{subtitle}</AppText>
+                  <AuthText
+                    variant={titleSize === "medium" ? "title" : "display"}
+                    style={StyleSheet.flatten([
+                      !desktop ? styles.centeredText : undefined,
+                      titleSize === "medium" ? styles.mediumScreenTitle : undefined,
+                    ]) || undefined}
+                  >
+                    {title}
+                  </AuthText>
+                  <AuthText
+                    variant={subtitleVariant}
+                    color={colors.textSecondary}
+                    style={!desktop ? styles.centeredText : undefined}
+                  >
+                    {subtitle}
+                  </AuthText>
                 </View>
                 {children}
                 {footer ? <View style={styles.footer}>{footer}</View> : null}
               </View>
 
-              <AppText variant="caption" color={colors.muted} style={styles.copyright}>
-                ARTHIQ © {new Date().getFullYear()}.
-              </AppText>
+              {!footerTagline ? (
+                <AuthText variant="caption" color={colors.muted} style={styles.copyright}>
+                  ARTHIQ © {new Date().getFullYear()}.
+                </AuthText>
+              ) : null}
+              {footerTagline ? (
+                <View style={[styles.welcomeFooter, { borderTopColor: colors.border }]}>
+                  <AuthText variant="caption" color={colors.muted}>
+                    ARTHIQ © {new Date().getFullYear()}.
+                  </AuthText>
+                  <AuthText variant="caption" color={colors.muted}>
+                    Business, Made Intelligent.
+                  </AuthText>
+                </View>
+              ) : null}
             </View>
           </View>
         </ScrollView>
@@ -173,13 +232,23 @@ const styles = StyleSheet.create({
   desktopMain: { flex: 7, paddingHorizontal: 48, paddingTop: 32, paddingBottom: 20, justifyContent: "space-between" },
   header: { minHeight: 60, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
   headerSpacer: { flex: 1 },
+  desktopHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 14 },
+  backButton: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   workspaceLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
   themeButton: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   content: { width: "100%", maxWidth: 480, alignSelf: "center", flexGrow: 1, justifyContent: "center", paddingTop: 18, paddingBottom: 14 },
   desktopContent: { maxWidth: 520, paddingTop: 10, paddingBottom: 18 },
-  heading: { gap: 8, marginBottom: 26 },
-  screenTitle: { fontSize: 34, lineHeight: 42 },
-  subtitle: { lineHeight: 24 },
+  heading: { gap: 8, marginBottom: 24 },
+  centeredText: { textAlign: "center" },
+  mediumScreenTitle: { fontSize: 28, lineHeight: 35 },
   footer: { marginTop: 22 },
   copyright: { textAlign: "center", paddingTop: 18, paddingBottom: 4 },
+  welcomeFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 14,
+    paddingTop: 14,
+    borderTopWidth: 1,
+  },
 });

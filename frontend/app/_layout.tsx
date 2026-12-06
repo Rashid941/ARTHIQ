@@ -3,7 +3,7 @@ import React, { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Stack, useGlobalSearchParams, useRouter, useSegments } from "expo-router";
 import { useFonts } from "expo-font";
-import { Inter_400Regular, Inter_600SemiBold } from "@expo-google-fonts/inter";
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from "@expo-google-fonts/inter";
 import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -88,6 +88,7 @@ function ThemedStatusBar() {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
+    Inter_500Medium,
     Inter_600SemiBold,
     SpaceGrotesk_600SemiBold,
     SpaceGrotesk_700Bold,

@@ -19,17 +19,27 @@ import {
 import { refreshAuthSessionNow } from "../services/api";
 import {
   clearAuthTokens,
+  clearExplicitLogoutMarker,
   clearLegacyAccessToken,
   getLegacyAccessToken,
   getRefreshToken,
   getStoredAccessToken,
+  hasExplicitLogoutMarker,
+  markExplicitlyLoggedOut,
   setAccessTokenInMemory,
   storeAuthTokens,
 } from "../services/session";
 import { useOtpListener } from "../services/otpListener";
+import { clearAuthFlow } from "../services/authFlow";
+
+type LogoutNotice =
+  | "restoration-block-unconfirmed"
+  | "server-revocation-unconfirmed"
+  | "credential-cleanup-unconfirmed";
 
 interface AuthContextValue {
   user: UserProfile | null;
+  logoutNotice: LogoutNotice | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string, rememberMe: boolean) => Promise<void>;
@@ -47,6 +57,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [logoutNotice, setLogoutNotice] = useState<LogoutNotice | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const {
     prepareOtpListener,
@@ -56,10 +67,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   } = useOtpListener();
 
   const establishSession = useCallback(async (tokens: AuthTokenResponse, rememberMe: boolean) => {
-    await storeAuthTokens(tokens, rememberMe);
     try {
+      await clearExplicitLogoutMarker();
+      await storeAuthTokens(tokens, rememberMe);
       const profile = await getCurrentUser(tokens.access_token);
       setUser(profile);
+      setLogoutNotice(null);
     } catch (error) {
       try { await logoutAuthSession(tokens.refresh_token); } catch { /* session cleanup is best effort */ }
       await clearAuthTokens();
@@ -79,14 +92,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const restoreSession = useCallback(async () => {
-    const legacyToken = await getLegacyAccessToken();
-    if (legacyToken) {
-      setAccessTokenInMemory(legacyToken);
-    }
-    // Also remove any old Web localStorage token without ever restoring it.
-    await clearLegacyAccessToken();
-
+    let legacyToken: string | null = null;
     try {
+      if (await hasExplicitLogoutMarker()) {
+        await clearAuthTokens();
+        setUser(null);
+        return;
+      }
+
+      legacyToken = await getLegacyAccessToken();
+      if (legacyToken) {
+        setAccessTokenInMemory(legacyToken);
+      }
+      // Also remove any old Web localStorage token without ever restoring it.
+      await clearLegacyAccessToken();
+
       const refreshed = await refreshAuthSessionNow();
       if (refreshed?.access_token) {
         const profile = await getCurrentUser(refreshed.access_token);
@@ -131,18 +151,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    const refreshToken = await getRefreshToken();
+    let restorationBlockConfirmed = false;
+    let serverRevocationConfirmed = false;
+    let credentialCleanupConfirmed = false;
+
+    stopOtpListener();
+    clearAuthFlow();
+
     try {
+      await markExplicitlyLoggedOut();
+      restorationBlockConfirmed = true;
+    } catch {
+      restorationBlockConfirmed = false;
+    }
+
+    try {
+      const refreshToken = await getRefreshToken();
       await logoutAuthSession(refreshToken);
-    } finally {
+      serverRevocationConfirmed = true;
+    } catch {
+      serverRevocationConfirmed = false;
+    }
+
+    try {
       await clearAuthTokens();
+      credentialCleanupConfirmed = true;
+    } catch {
+      credentialCleanupConfirmed = false;
+    } finally {
       setUser(null);
     }
+
+    setLogoutNotice(
+      !restorationBlockConfirmed
+        ? "restoration-block-unconfirmed"
+        : !serverRevocationConfirmed
+        ? "server-revocation-unconfirmed"
+        : !credentialCleanupConfirmed
+          ? "credential-cleanup-unconfirmed"
+          : null,
+    );
   };
 
   return (
     <AuthContext.Provider value={{
       user,
+      logoutNotice,
       isLoading,
       isAuthenticated: !!user,
       login,

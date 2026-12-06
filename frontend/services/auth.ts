@@ -18,6 +18,9 @@ export interface UserProfile {
   user_id: string;
   owner_name: string;
   email: string;
+  email_verified?: boolean | null;
+  phone_verified?: boolean | null;
+  phone_masked?: string | null;
   businesses: BusinessProfile[];
 }
 
