@@ -1,0 +1,74 @@
+# Secrets and machine-specific configuration
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+**/local.properties
+
+# Credentials, signing material, certificates, and private keys
+**/*.keystore
+**/*.jks
+**/*.p12
+**/*.pfx
+**/*.key
+**/*.pem
+**/*.mobileprovision
+
+# JavaScript / Expo dependencies and generated output
+**/node_modules/
+**/.expo/
+**/web-build/
+**/dist/
+**/coverage/
+expo-env.d.ts
+*.tsbuildinfo
+
+# Python environments and generated files
+**/venv/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Android / Gradle / native build output
+**/.gradle/
+**/.cxx/
+**/build/
+*.apk
+*.aab
+*.ap_
+mapping.txt
+
+# Database exports and local stores
+*.bson
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.sql.gz
+**/database-dumps/
+**/db-dumps/
+
+# Local logs, caches, and OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local screenshots and generated workspace artifacts
+/artifacts/
+/tmp/
+/development-watch/.runtime/
+/frontend-backup-20261107/
+/frontend-expo-seed/
+/arthiq_*.png
+/sizes.txt
+/backend_tree.txt
+/frontend_tree.txt
+/env_names_backend.txt
+/.vscode/

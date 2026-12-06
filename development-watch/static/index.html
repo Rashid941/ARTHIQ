@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>ARTHIQ DEVWATCH — LIVE PROJECT TELEMETRY</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="scanlines"></div>
+  <header class="broadcast-header">
+    <div class="brand-lockup">
+      <div class="brand-emblem"><span>A</span><i></i></div>
+      <div class="brand-text"><strong>ARTHIQ <b>DEVWATCH</b></strong><small>PROJECT TELEMETRY / LOCAL SIGNAL</small></div>
+    </div>
+    <div class="header-center"><span class="live-beacon"><i></i> LIVE</span><span class="broadcast-label">DEVELOPMENT FEED <b>/</b> CHECKOUT 01</span></div>
+    <div class="header-right"><div class="header-meta"><small>LAST CHECKED</small><strong id="last-checked">--:--:--</strong></div><div class="header-meta"><small>WATCH UPTIME</small><strong id="uptime">00:00:00</strong></div><div class="signal-bars" aria-label="Local server signal"><i></i><i></i><i></i><i></i></div></div>
+  </header>
+
+  <main class="broadcast-grid">
+    <section class="main-stage">
+      <div class="stage-meta"><span><i class="square"></i> ARTHIQ / ENGINEERING CONTROL</span><span id="branch-chip">BRANCH / --</span></div>
+      <div class="headline-row">
+        <div><div class="eyebrow">LIVE SYSTEM STATUS <span id="status-code">SIGNAL SEARCHING</span></div><h1 id="headline">SOURCE TREE<br><em>ON AIR</em><span class="headline-period">.</span></h1><p class="headline-sub" id="headline-sub">Reading local development activity from this checkout.</p></div>
+        <div class="big-counter"><div class="counter-label">LOCAL COMMITS</div><strong id="commit-total">—</strong><div class="counter-foot"><span id="branch-name">branch unavailable</span><i></i> GIT HISTORY</div></div>
+      </div>
+
+      <section class="raceway">
+        <div class="raceway-head"><div><small>01 / CORE VISUAL</small><h2>DEVELOPMENT <em>RACEWAY</em></h2></div><div class="raceway-key"><span><i class="key-live"></i> WATCH ACTIVE</span><span><i class="key-event"></i> OBSERVED EVENT</span><span class="raceway-poll">POLL <b id="poll-rate">—</b> SEC</span></div></div>
+        <div class="track-frame"><div class="track-scan"></div><div class="track-axis"><span>START / MODULE SIGNAL</span><span>LOCAL ACTIVITY TRACK</span><span>LIVE / HEAD</span></div><div class="lane-list" id="race-lanes"><div class="loading">ACQUIRING MODULE SIGNALS…</div></div><div class="track-footer"><span><b>NOTE</b> Animated markers indicate the active local watch only; they are not completion percentages.</span><span id="file-observed">0 FILES IN WATCH</span></div></div>
+      </section>
+
+      <section class="sector-board">
+        <div class="board-heading"><div><small>02 / PROJECT SECTORS</small><h2>MODULE <em>RANKING</em></h2></div><span>ORDERED BY REQUESTED WORKSTREAM <b>01—04</b></span></div>
+        <div class="sector-cards" id="sector-cards"><div class="loading">MAPPING PROJECT AREAS…</div></div>
+      </section>
+
+      <section class="milestone-strip">
+        <div class="milestone-label"><small>FEATURE</small><strong>MILESTONE<br>RADAR</strong><span>DOCS / LIVE</span></div><div id="milestones" class="milestone-items"><div class="loading">READING STATUS NOTES…</div></div>
+      </section>
+    </section>
+
+    <aside class="intel-sidebar">
+      <section class="intel-box activity-box"><div class="box-heading"><div><small>03 / LIVE FEED</small><h2>LATEST <em>ACTIVITY</em></h2></div><span class="box-live"><i></i> LIVE</span></div><div class="activity-list" id="activity-list"><div class="loading">WAITING FOR FEED…</div></div><div class="box-foot"><span>LOCAL GIT + FILE WATCH</span><span id="activity-count">0 EVENTS</span></div></section>
+
+      <section class="intel-box status-box"><div class="box-heading"><div><small>04 / REPOSITORY</small><h2>CURRENT <em>STATUS</em></h2></div><span class="status-stamp" id="git-stamp">LOCAL</span></div><div class="status-grid"><div><small>BRANCH</small><strong id="current-branch">—</strong></div><div><small>GIT STATE</small><strong id="git-state">—</strong></div><div><small>REMOTE</small><strong id="remote-state">—</strong></div><div><small>REMOTE SYNC</small><strong id="push-state" class="unavailable">UNAVAILABLE</strong></div></div><div class="git-change-list" id="git-changes"><div class="loading">READING WORKTREE…</div></div><div class="status-note" id="push-note">Remote branch updates appear after a remote is configured and reachable.</div></section>
+
+      <section class="intel-box build-box"><div class="box-heading"><div><small>05 / BUILD DECK</small><h2>BUILD <em>PREVIEW</em></h2></div><span class="box-muted">REAL RUNS</span></div><div id="build-list" class="build-list"><div class="loading">CHECKING LOCAL TOOLING…</div></div><div class="build-note">LOCAL RUNS ONLY / FAILURE OUTPUT EXPANDS</div></section>
+
+      <section class="intel-box history-box"><div class="box-heading"><div><small>06 / HISTORY</small><h2>ACTIVITY <em>TRACE</em></h2></div><span class="box-muted">14 DAYS</span></div><div class="history-chart" id="history-chart"><div class="loading">READING HISTORY…</div></div><div class="chart-legend"><span><i class="legend-file"></i>FILE EVENTS</span><span><i class="legend-commit"></i>COMMITS</span><span><i class="legend-push"></i>REMOTE UPDATES</span><span id="history-note">LOCAL DATA ONLY</span></div></section>
+
+      <section class="intel-box releases-box"><div class="box-heading"><div><small>07 / RELEASE DESK</small><h2>TAG <em>HISTORY</em></h2></div><span class="box-muted" id="tag-total">0 TAGS</span></div><div class="release-list" id="release-list"><div class="loading">SCANNING LOCAL TAGS…</div></div></section>
+    </aside>
+  </main>
+
+  <footer class="ticker"><div class="ticker-label"><i></i> DEVELOPMENT TICKER</div><div class="ticker-viewport"><div class="ticker-content" id="ticker-content">LOCAL WATCH STARTING — WAITING FOR THE FIRST OBSERVED CHANGE</div></div><div class="ticker-clock" id="ticker-clock">LOCAL / --:--</div></footer>
+</body>
+</html>

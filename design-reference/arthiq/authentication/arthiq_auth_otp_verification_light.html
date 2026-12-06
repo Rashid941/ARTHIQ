@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARTHIQ Auth — OTP Verification (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+tailwind.config = {
+  darkMode: 'class',
+  content: [
+    "./screens/**/*.{html,js}",
+    "./components/**/*.{html,js}",
+    "./*.html",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: '#4f46e5',
+        'primary-hover': '#5b51ff',
+        'on-primary': '#ffffff',
+        secondary: '#006591',
+        neutral: '#faf8ff',
+        accent: '#c3c0ff',
+        surface: '#1e293b',
+        'on-surface': '#f8fafc',
+        'on-surface-variant': '#94a3b8',
+        'surface-dim': '#0f172a',
+        'surface-container': '#334155',
+        background: '#0f172a',
+        'text-primary': '#f8fafc',
+        'text-secondary': '#94a3b8',
+        'text-muted': '#64748b',
+        border: '#334155',
+        outline: '#334155',
+        'border-subtle': '#1e293b',
+        error: '#ef4444',
+        success: '#10b981',
+        'auth-bg': '#F7F8FC',
+        'dark-auth-bg': '#0D1322',
+        'auth-surface': '#FFFFFF',
+        'dark-auth-surface': '#131B2E',
+        'auth-input': '#F1F3F9',
+        'dark-auth-input': '#192238',
+        'auth-border': '#DCE1EC',
+        'dark-auth-border': '#28334E',
+        'auth-primary': '#4930D5',
+        'auth-primary-hover': '#5B43E6',
+        'auth-lavender': '#A69BFF',
+        'auth-text': '#0D1322',
+        'dark-auth-text': '#F4F6FB',
+        'auth-text-secondary': '#525C76',
+        'dark-auth-text-secondary': '#9EA6C0',
+        'auth-text-muted': '#5E6882',
+        'dark-auth-text-muted': '#8C96B5',
+        'auth-success': '#047857',
+        'dark-auth-success': '#10B981',
+        'auth-error': '#DC2626',
+        'dark-auth-error': '#F87171',
+      },
+      fontFamily: {
+        sans: ['"Inter"', 'sans-serif'],
+        display: ['"Space Grotesk"', 'sans-serif'],
+        headline: ['"Space Grotesk"', 'sans-serif'],
+        title: ['"Space Grotesk"', 'sans-serif'],
+        body: ['"Inter"', 'sans-serif'],
+        label: ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '1.2', fontWeight: '700' }],
+        'display-lg-mobile': ['36px', { lineHeight: '1.25', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '1.25', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-sm': ['24px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.5', fontWeight: '500' }],
+      },
+      borderRadius: {
+        sm: '2px',
+        DEFAULT: '4px',
+        md: '6px',
+        lg: '8px',
+        xl: '12px',
+        full: '9999px',
+      },
+      spacing: {
+        xs: '4px',
+        sm: '8px',
+        md: '16px',
+        lg: '24px',
+        xl: '32px',
+      },
+      transitionDuration: {
+        fast: '150ms',
+        standard: '250ms',
+      },
+      transitionTimingFunction: {
+        fast: 'ease-out',
+        standard: 'ease-in-out',
+      },
+    },
+  },
+  plugins: [],
+};
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes otpSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .otp-spinner-ring {
+      animation: otpSpin 1s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+  </style>
+</head>
+<body class="bg-auth-bg dark:bg-dark-auth-bg text-auth-text dark:text-dark-auth-text font-body antialiased selection:bg-auth-primary selection:text-on-primary transition-colors duration-fast">
+  <div class="min-h-[884px] flex flex-col justify-center md:p-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="w-full min-h-[884px] md:min-h-0 md:max-w-md lg:max-w-5xl md:mx-auto flex flex-col lg:grid lg:grid-cols-12 md:rounded-xl md:border md:border-auth-border dark:md:border-dark-auth-border md:bg-auth-surface dark:md:bg-dark-auth-surface md:shadow-xl overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+      <!-- Desktop Brand Composition Panel -->
+      <aside class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-dark-auth-bg p-xl border-r border-dark-auth-border text-dark-auth-text">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBO4fFuLIOpvic1TNrkAOk5JdOLc72tuQDfZDmtXRnO5d-1C8wVGyn7JSbva9KaajJoL5C_CmUdg1QUMnW8m9DwDk6hr81GHfTRRykDGsbb767o5KH0Hl57n8FrJTDbJstU6dBGTUsMMH2wDgwqWllN4fYqqjI20wMji44uSuf9nPd1cUM5o3W0U29CFiMR6_mS9avPTRYxg8NtpbkAvVyYBbJA2oxShzNVSk2IZPDJlpM" alt="ARTHIQ — Business, Made Intelligent" class="h-8 w-auto object-contain">
+          </div>
+          <div class="flex flex-col gap-sm pt-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-auth-text text-balance">
+              Two-step mobile verification.
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-auth-text-secondary text-pretty">
+              Each one-time code expires after 5 minutes and is bound to your current login session.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-sm px-md py-sm rounded-lg bg-dark-auth-input border border-dark-auth-border">
+          <span class="material-symbols-outlined text-auth-lavender text-title-lg">verified_user</span>
+          <p data-design-text-token="label-sm" class="font-body text-label-sm text-dark-auth-text-secondary">
+            Zero-trust verification before opening store ledger.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Auth Column -->
+      <main class="lg:col-span-7 flex-1 flex flex-col justify-between px-lg py-lg md:p-xl">
+        <!-- Header -->
+        <header data-component-id="auth-header-back" data-component-type="header" class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <a href="../auth-mobile-login-light/AuthMobileLoginLight.html" aria-label="Back to mobile login" class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text dark:text-dark-auth-text hover:border-auth-primary dark:hover:border-auth-lavender transition-colors duration-fast shrink-0">
+              <span class="material-symbols-outlined text-title-lg">arrow_back</span>
+            </a>
+            <div class="inline-flex items-center rounded-lg bg-dark-auth-bg dark:bg-transparent px-sm py-xs dark:p-0 lg:hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBO4fFuLIOpvic1TNrkAOk5JdOLc72tuQDfZDmtXRnO5d-1C8wVGyn7JSbva9KaajJoL5C_CmUdg1QUMnW8m9DwDk6hr81GHfTRRykDGsbb767o5KH0Hl57n8FrJTDbJstU6dBGTUsMMH2wDgwqWllN4fYqqjI20wMji44uSuf9nPd1cUM5o3W0U29CFiMR6_mS9avPTRYxg8NtpbkAvVyYBbJA2oxShzNVSk2IZPDJlpM" alt="ARTHIQ" class="h-6 w-auto object-contain">
+            </div>
+          </div>
+
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle color theme" data-component-id="theme-toggle" data-component-type="icon-button" class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text-secondary dark:text-dark-auth-text-secondary hover:text-auth-text dark:hover:text-dark-auth-text transition-colors duration-fast shrink-0">
+            <span id="theme-icon" class="material-symbols-outlined text-title-lg">dark_mode</span>
+          </button>
+        </header>
+
+        <!-- OTP Verification Content -->
+        <section class="flex flex-col gap-lg my-auto py-lg">
+          <!-- Centered Shield Badge + Heading -->
+          <div class="flex flex-col items-center text-center gap-sm">
+            <div class="w-12 h-12 rounded-full bg-auth-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-headline-sm">verified_user</span>
+            </div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md sm:text-headline-lg text-auth-text dark:text-dark-auth-text text-balance">
+              Verify your mobile number.
+            </h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-auth-text-secondary dark:text-dark-auth-text-secondary text-pretty max-w-prose">
+              Enter the verification code sent to your mobile number.
+            </p>
+            <div class="flex items-center justify-center flex-wrap gap-sm pt-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm font-semibold text-auth-text dark:text-dark-auth-text tabular-nums">
+                +91 ••••• •7512
+              </span>
+              <a href="../auth-mobile-login-light/AuthMobileLoginLight.html" data-design-text-token="label-sm" class="font-body text-label-sm font-medium text-auth-primary dark:text-auth-lavender hover:underline">
+                Change mobile number
+              </a>
+            </div>
+          </div>
+
+          <!-- 6-Digit OTP Input Boxes -->
+          <form onsubmit="handleVerify(event)" class="flex flex-col gap-md">
+            <div id="otp-grid" class="grid grid-cols-6 gap-sm">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" class="otp-box w-full h-12 sm:h-14 text-center font-headline text-title-lg rounded-xl bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text dark:text-dark-auth-text focus:outline-none focus:border-auth-primary dark:focus:border-auth-lavender focus:ring-2 focus:ring-auth-primary/20 dark:focus:ring-auth-lavender/20 tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" class="otp-box w-full h-12 sm:h-14 text-center font-headline text-title-lg rounded-xl bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text dark:text-dark-auth-text focus:outline-none focus:border-auth-primary dark:focus:border-auth-lavender focus:ring-2 focus:ring-auth-primary/20 dark:focus:ring-auth-lavender/20 tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" class="otp-box w-full h-12 sm:h-14 text-center font-headline text-title-lg rounded-xl bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text dark:text-dark-auth-text focus:outline-none focus:border-auth-primary dark:focus:border-auth-lavender focus:ring-2 focus:ring-auth-primary/20 dark:focus:ring-auth-lavender/20 tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" class="otp-box w-full h-12 sm:h-14 text-center font-headline text-title-lg rounded-xl bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text dark:text-dark-auth-text focus:outline-none focus:border-auth-primary dark:focus:border-auth-lavender focus:ring-2 focus:ring-auth-primary/20 dark:focus:ring-auth-lavender/20 tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" class="otp-box w-full h-12 sm:h-14 text-center font-headline text-title-lg rounded-xl bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text dark:text-dark-auth-text focus:outline-none focus:border-auth-primary dark:focus:border-auth-lavender focus:ring-2 focus:ring-auth-primary/20 dark:focus:ring-auth-lavender/20 tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" class="otp-box w-full h-12 sm:h-14 text-center font-headline text-title-lg rounded-xl bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-auth-text dark:text-dark-auth-text focus:outline-none focus:border-auth-primary dark:focus:border-auth-lavender focus:ring-2 focus:ring-auth-primary/20 dark:focus:ring-auth-lavender/20 tabular-nums">
+            </div>
+
+            <!-- Automatic Detection / Validation Status Banner -->
+            <div id="otp-status-box" class="flex items-center justify-center gap-sm px-md py-sm rounded-xl bg-auth-input dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border">
+              <svg id="otp-spinner" class="w-4 h-4 text-auth-primary dark:text-auth-lavender shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.5"></circle>
+                <path class="otp-spinner-ring" d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+              </svg>
+              <span id="otp-status-icon" class="hidden material-symbols-outlined text-body-md shrink-0"></span>
+              <span id="otp-status-text" data-design-text-token="label-sm" class="font-body text-label-sm font-medium text-auth-text-secondary dark:text-dark-auth-text-secondary">
+                Detecting verification code...
+              </span>
+            </div>
+
+            <!-- Resend Countdown -->
+            <div class="flex items-center justify-center">
+              <button id="resend-btn" type="button" onclick="restartCountdown()" disabled data-design-text-token="label-sm" class="font-body text-label-sm font-medium text-auth-text-muted dark:text-dark-auth-text-muted disabled:cursor-not-allowed tabular-nums">
+                Resend code in 00:28
+              </button>
+            </div>
+
+            <!-- Verify Primary Button -->
+            <button type="submit" data-component-id="auth-primary-btn" data-component-type="button" data-component-variant="primary" class="w-full min-h-12 px-md py-sm rounded-xl bg-auth-primary hover:bg-auth-primary-hover text-on-primary font-body text-body-md font-semibold flex items-center justify-center gap-sm transition-colors duration-fast shadow-sm">
+              <span data-design-text-token="body-md">Verify</span>
+            </button>
+          </form>
+
+          <!-- Interactive State Preview Switcher -->
+          <div class="flex flex-col gap-xs pt-sm border-t border-auth-border dark:border-dark-auth-border/60">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-auth-text-muted dark:text-dark-auth-text-muted text-center">
+              Preview verification states
+            </span>
+            <div class="grid grid-cols-4 gap-xs">
+              <button type="button" onclick="setOtpState(&#39;detecting&#39;)" class="py-xs px-xs rounded-lg bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-label-sm font-medium text-auth-text-secondary dark:text-dark-auth-text-secondary hover:border-auth-primary">Detecting</button>
+              <button type="button" onclick="setOtpState(&#39;error&#39;)" class="py-xs px-xs rounded-lg bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-label-sm font-medium text-auth-error dark:text-dark-auth-error hover:border-auth-error">Error</button>
+              <button type="button" onclick="setOtpState(&#39;expired&#39;)" class="py-xs px-xs rounded-lg bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-label-sm font-medium text-auth-error dark:text-dark-auth-error hover:border-auth-error">Expired</button>
+              <button type="button" onclick="setOtpState(&#39;success&#39;)" class="py-xs px-xs rounded-lg bg-auth-surface dark:bg-dark-auth-input border border-auth-border dark:border-dark-auth-border text-label-sm font-medium text-auth-success dark:text-dark-auth-success hover:border-auth-success">Verified</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Balanced Footer -->
+        <footer data-component-id="auth-footer" data-component-type="footer" class="pt-md border-t border-auth-border dark:border-dark-auth-border/60 flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-auth-text-muted dark:text-dark-auth-text-muted">
+            ARTHIQ © 2026.
+          </span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-auth-text-muted dark:text-dark-auth-text-muted">
+            Business, Made Intelligent.
+          </span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const boxes = Array.from(document.querySelectorAll('.otp-box'));
+    boxes.forEach((box, idx) => {
+      box.addEventListener('input', (e) => {
+        const val = e.target.value.replace(/\D/g, '');
+        e.target.value = val.slice(0, 1);
+        if (val && idx < boxes.length - 1) boxes[idx + 1].focus();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) boxes[idx - 1].focus();
+      });
+      box.addEventListener('paste', (e) => {
+        const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+        if (pasted) {
+          e.preventDefault();
+          pasted.split('').forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+          const next = boxes[Math.min(pasted.length, boxes.length - 1)];
+          if (next) next.focus();
+        }
+      });
+    });
+
+    function setOtpState(state) {
+      const statusBox = document.getElementById('otp-status-box');
+      const spinner = document.getElementById('otp-spinner');
+      const icon = document.getElementById('otp-status-icon');
+      const text = document.getElementById('otp-status-text');
+
+      boxes.forEach(b => {
+        b.classList.remove('border-auth-error', 'border-auth-success');
+      });
+      statusBox.classList.remove('border-auth-error/60', 'border-auth-success/60');
+      icon.classList.remove('text-auth-error', 'dark:text-dark-auth-error', 'text-auth-success');
+      text.classList.remove('text-auth-error', 'dark:text-dark-auth-error', 'text-auth-success');
+
+      if (state === 'detecting') {
+        spinner.classList.remove('hidden');
+        icon.classList.add('hidden');
+        text.textContent = 'Detecting verification code...';
+        boxes.forEach(b => { b.value = ''; });
+      } else if (state === 'error') {
+        spinner.classList.add('hidden');
+        icon.classList.remove('hidden');
+        icon.textContent = 'error';
+        icon.classList.add('text-auth-error', 'dark:text-dark-auth-error');
+        statusBox.classList.add('border-auth-error/60');
+        text.classList.add('text-auth-error', 'dark:text-dark-auth-error');
+        text.textContent = 'Incorrect code. Please check and try again.';
+        boxes.forEach(b => b.classList.add('border-auth-error'));
+      } else if (state === 'expired') {
+        spinner.classList.add('hidden');
+        icon.classList.remove('hidden');
+        icon.textContent = 'schedule';
+        icon.classList.add('text-auth-error', 'dark:text-dark-auth-error');
+        statusBox.classList.add('border-auth-error/60');
+        text.classList.add('text-auth-error', 'dark:text-dark-auth-error');
+        text.textContent = 'Verification code expired. Request a new code.';
+        boxes.forEach(b => b.classList.add('border-auth-error'));
+      } else if (state === 'success') {
+        spinner.classList.add('hidden');
+        icon.classList.remove('hidden');
+        icon.textContent = 'check_circle';
+        icon.classList.add('text-auth-success');
+        statusBox.classList.add('border-auth-success/60');
+        text.classList.add('text-auth-success');
+        text.textContent = 'Mobile number verified. Opening workspace...';
+        ['4', '8', '2', '9', '1', '6'].forEach((d, i) => {
+          if (boxes[i]) {
+            boxes[i].value = d;
+            boxes[i].classList.add('border-auth-success');
+          }
+        });
+      }
+    }
+
+    function handleVerify(e) {
+      e.preventDefault();
+      const code = boxes.map(b => b.value).join('');
+      if (code.length < 6) {
+        setOtpState('error');
+      } else {
+        setOtpState('success');
+      }
+    }
+
+    let seconds = 28;
+    let timer = setInterval(tickCountdown, 1000);
+    function tickCountdown() {
+      const btn = document.getElementById('resend-btn');
+      if (!btn) return;
+      if (seconds > 0) {
+        seconds -= 1;
+        btn.textContent = `Resend code in 00:${String(seconds).padStart(2, '0')}`;
+        btn.disabled = true;
+      } else {
+        clearInterval(timer);
+        btn.disabled = false;
+        btn.textContent = 'Resend verification code';
+        btn.classList.remove('text-auth-text-muted', 'dark:text-dark-auth-text-muted');
+        btn.classList.add('text-auth-primary', 'dark:text-auth-lavender', 'hover:underline', 'cursor-pointer');
+      }
+    }
+    function restartCountdown() {
+      seconds = 30;
+      const btn = document.getElementById('resend-btn');
+      btn.classList.add('text-auth-text-muted', 'dark:text-dark-auth-text-muted');
+      btn.classList.remove('text-auth-primary', 'dark:text-auth-lavender', 'hover:underline', 'cursor-pointer');
+      setOtpState('detecting');
+      clearInterval(timer);
+      timer = setInterval(tickCountdown, 1000);
+      tickCountdown();
+    }
+
+    function applyThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      applyThemeIcon();
+    }
+    applyThemeIcon();
+  </script>
+
+
+</body></html>

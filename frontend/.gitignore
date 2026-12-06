@@ -1,0 +1,27 @@
+# Expo local development state
+.expo/
+web-build/
+expo-env.d.ts
+
+# Dependencies and local configuration
+node_modules/
+/g/
+.env
+.env.*
+!.env.example
+!.env.*.example
+android/local.properties
+
+# Android / Gradle generated files
+android/.gradle/
+android/.cxx/
+android/**/build/
+android/**/*.apk
+android/**/*.aab
+android/**/mapping.txt
+
+# Tool output
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store

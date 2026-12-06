@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "tertiary-fixed-dim": "#4edea3", "surface-container-highest": "#dae2fd", "surface-tint": "#4d44e3", "on-primary": "#ffffff", "secondary-fixed-dim": "#89ceff", "on-background": "#131b2e", "on-primary-fixed-variant": "#3323cc", "surface-variant": "#dae2fd", "surface-container-low": "#f2f3ff", "surface-bright": "#faf8ff", "on-secondary-fixed": "#001e2f", "primary": "#3525cd", "primary-container": "#4f46e5", "inverse-primary": "#c3c0ff", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#0f0069", "on-surface": "#131b2e", "background": "#faf8ff", "tertiary-container": "#006e4b", "on-tertiary": "#ffffff", "on-tertiary-container": "#67f4b7", "primary-fixed": "#e2dfff", "on-error": "#ffffff", "surface-container": "#eaedff", "outline": "#777587", "tertiary": "#005338", "on-tertiary-fixed": "#002113", "surface": "#faf8ff", "secondary-fixed": "#c9e6ff", "inverse-on-surface": "#eef0ff", "primary-fixed-dim": "#c3c0ff", "on-secondary": "#ffffff", "surface-container-high": "#e2e7ff", "on-secondary-fixed-variant": "#004c6e", "tertiary-fixed": "#6ffbbe", "secondary": "#006591", "on-secondary-container": "#004666", "surface-dim": "#d2d9f4", "error": "#ba1a1a", "on-surface-variant": "#464555", "on-tertiary-fixed-variant": "#005236", "on-primary-container": "#dad7ff", "error-container": "#ffdad6", "secondary-container": "#39b8fd", "inverse-surface": "#283044", "outline-variant": "#c7c4d8", "on-error-container": "#93000a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xl": "2rem", "margin": "1rem", "margin-desktop": "2rem", "space-lg": "1.5rem", "space-xs": "0.25rem", "gutter-tablet": "1.25rem", "gutter": "1rem", "gutter-desktop": "1.5rem", "space-2xl": "3rem", "space-sm": "0.5rem", "margin-tablet": "1.5rem", "space-md": "1rem" }, "fontFamily": { "data-mono": ["Space Grotesk"], "body-lg": ["Inter"], "headline-md": ["Space Grotesk"], "headline-lg": ["Space Grotesk"], "label-md": ["Inter"], "title-lg": ["Inter"], "title-md": ["Inter"], "label-lg": ["Inter"], "display-lg": ["Space Grotesk"], "label-sm": ["Inter"], "display-lg-mobile": ["Space Grotesk"], "headline-lg-mobile": ["Space Grotesk"], "body-md": ["Inter"] }, "fontSize": { "data-mono": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-lg": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "title-lg": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 px-margin flex items-center justify-between gap-space-sm"><div class="flex flex-col min-w-0 flex-1 justify-center"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-headline-md tracking-tight font-bold text-on-surface leading-none">ARTHIQ</span><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-primary-fixed text-primary font-bold uppercase tracking-wider scale-90 origin-left">AI POS</span></div><div class="flex items-center gap-space-xs mt-0.5"><button class="flex items-center gap-space-xs min-h-[44px] -ml-1 pl-1 pr-space-xs rounded hover:bg-surface-container transition-colors group text-left" type="button"><span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim ring-2 ring-tertiary/20 flex-shrink-0"></span><div class="flex flex-col min-w-0"><span class="font-label-lg text-label-lg text-on-surface font-semibold truncate group-hover:text-primary transition-colors flex items-center gap-1">ARTHIQ Demo Clothing Store<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span></span><span class="font-data-mono text-[10px] text-on-surface-variant font-medium tracking-tight -mt-0.5">GST: 27AABCU9603R1ZM</span></div></button></div></div><div class="flex items-center gap-space-xs flex-shrink-0"><button aria-label="Toggle color mode" class="min-h-[44px] min-w-[44px] flex items-center justify-center" type="button"><div class="flex items-center gap-1 bg-surface-container-low px-2 py-1.5 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-[15px] text-primary">light_mode</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Light</span></div></button><div class="relative flex items-center justify-center min-h-[44px] min-w-[44px]"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim ring-2 ring-surface-container-lowest"></span></div></div></div></header><main class="flex-1 w-full bg-surface pt-20 pb-24 px-margin"><div class="flex flex-col w-full pb-6 space-y-4">
+<!-- Top Contextual Banner / SKU Summary -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-label-sm text-label-sm uppercase px-2 py-0.5 rounded bg-primary-fixed text-primary font-bold tracking-wider">SKU: FRT-SUN-01</span>
+<span class="font-label-sm text-label-sm uppercase px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-medium">FMCG • Cooking Oils</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight truncate">
+          Fortune Sunlite Sunflower Oil 1L
+        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+          Wholesale Cost: <span class="font-data-mono text-data-mono font-semibold text-on-surface">₹125.00</span> • Current MRP: <span class="font-data-mono text-data-mono font-semibold text-on-surface">₹148.00</span>
+</p>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-low flex items-center justify-center flex-shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-[26px] text-primary" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+</div>
+<!-- Live Performance Micro Grid -->
+<div class="grid grid-cols-3 gap-2 mt-4 pt-3 bg-surface-container-low rounded-lg p-2.5">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Gross Margin</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">15.5%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">₹23/u</span>
+</div>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Run-Rate Vol</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">42</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">u/wk</span>
+</div>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Weekly Net</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-md text-headline-md font-bold text-tertiary">₹966</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Rev ₹6.2k</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Price Elasticity Diagnostic Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface uppercase tracking-wide">Elasticity Diagnostic</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">95% Conf. Interval</span>
+</div>
+<div class="flex items-center justify-between mt-1 p-3 bg-surface-container-low rounded-lg">
+<div>
+<div class="font-label-sm text-label-sm uppercase font-semibold text-on-surface-variant tracking-wider">Elasticity Coefficient (E)</div>
+<div class="flex items-baseline gap-2 mt-0.5">
+<span class="font-display-lg-mobile text-display-lg-mobile font-bold text-on-surface tracking-tight">-1.42</span>
+<span class="font-data-mono text-label-sm text-on-surface-variant">CI: [-1.58, -1.26]</span>
+</div>
+</div>
+<div class="bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md px-3 py-1.5 rounded-lg text-right font-bold">
+        ↓ 5% Price → ↑ 7.1% Vol
+      </div>
+</div>
+<!-- Inline Elasticity Curve Visualizer -->
+<div class="mt-4 pt-1">
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm mb-1 px-1">
+<span>Theoretical Price vs Estimated Weekly Volume</span>
+<span class="font-data-mono text-primary font-bold">Optimal Peak ₹142</span>
+</div>
+<div class="w-full bg-surface-container-low rounded-lg p-3">
+<svg class="w-full h-32 overflow-visible" preserveaspectratio="none" viewbox="0 0 320 120">
+<defs>
+<lineargradient id="elasticityFill" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#4f46e5" stop-opacity="0.18"></stop>
+<stop offset="100%" stop-color="#4f46e5" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid lines -->
+<line stroke="#dae2fd" stroke-dasharray="2 3" stroke-width="1" x1="20" x2="310" y1="20" y2="20"></line>
+<line stroke="#dae2fd" stroke-dasharray="2 3" stroke-width="1" x1="20" x2="310" y1="60" y2="60"></line>
+<line stroke="#dae2fd" stroke-width="1" x1="20" x2="310" y1="100" y2="100"></line>
+<!-- Demand area & path -->
+<polygon fill="url(#elasticityFill)" points="20,110 20,30 75,42 160,65 240,88 310,105 310,110"></polygon>
+<path d="M 20 30 C 90 44, 150 62, 310 105" fill="none" stroke="#4f46e5" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Current Point (₹148) -->
+<circle cx="225" cy="84" fill="#131b2e" r="5"></circle>
+<circle cx="225" cy="84" fill="#131b2e" fill-opacity="0.15" r="8"></circle>
+<text class="font-data-mono text-[9px] font-semibold" fill="#131b2e" text-anchor="middle" x="225" y="103">Current ₹148</text>
+<!-- Recommended Point (₹142) -->
+<circle cx="160" cy="65" fill="#005338" r="5.5"></circle>
+<circle cx="160" cy="65" fill="#4edea3" fill-opacity="0.4" r="9"></circle>
+<text class="font-data-mono text-[10px] font-bold" fill="#005338" text-anchor="middle" x="160" y="52">Target ₹142 (55u)</text>
+<!-- Axis Values -->
+<text class="font-data-mono text-[9px]" fill="#777587" x="20" y="116">₹135</text>
+<text class="font-data-mono text-[9px]" fill="#777587" text-anchor="middle" x="160" y="116">₹145</text>
+<text class="font-data-mono text-[9px]" fill="#777587" text-anchor="end" x="310" y="116">₹160</text>
+</svg>
+</div>
+</div>
+</div>
+<!-- Recommendation Card (Primary Focus) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-md relative">
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+        Volume &amp; Cross-Sell Maximizer
+      </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">AI Confidence: 94%</span>
+</div>
+<!-- Pricing Callout -->
+<div class="flex items-end justify-between py-2">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Recommended Shelf Price</span>
+<div class="flex items-baseline gap-2.5 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight leading-none">₹142.00</span>
+<span class="font-title-lg text-title-lg text-on-surface-variant line-through font-medium">₹148.00</span>
+</div>
+</div>
+<div class="bg-primary-fixed-dim text-on-primary-fixed-variant px-3 py-1.5 rounded-lg text-right">
+<span class="font-data-mono text-title-md font-bold tracking-tight">-₹6.00</span>
+<span class="font-label-sm text-label-sm block font-semibold">(-4.1%)</span>
+</div>
+</div>
+<!-- Metrics Impact Trio -->
+<div class="grid grid-cols-3 gap-2 my-4">
+<div class="bg-surface-container-low p-2.5 rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase font-medium">Est. Sales</span>
+<div class="font-headline-md text-headline-md font-bold text-on-surface mt-1">55 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">u/wk</span></div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-[13px]">arrow_upward</span>+31%
+        </span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase font-medium">Revenue</span>
+<div class="font-headline-md text-headline-md font-bold text-on-surface mt-1">₹7.8k</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-[13px]">arrow_upward</span>+₹1,594
+        </span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase font-medium">Gross Profit</span>
+<div class="font-headline-md text-headline-md font-bold text-on-surface mt-1">₹935</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium flex items-center gap-0.5 mt-0.5">
+          -3.2% <span class="text-tertiary font-bold text-[10px] ml-0.5">+31% Footfall</span>
+</span>
+</div>
+</div>
+<!-- Rationale Micro Note -->
+<div class="p-2.5 rounded-lg bg-surface-container-high/60 flex items-start gap-2 mb-4">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">insights</span>
+<p class="font-body-md text-body-md text-on-surface leading-tight">
+        Drop price below the ₹145 psychological barrier. Category model predicts higher basket conversion with wheat flour and spices.
+      </p>
+</div>
+<!-- Apply Action CTA -->
+<button class="w-full min-h-[48px] py-3 px-space-md rounded-lg bg-primary-container text-on-primary font-title-md text-title-md font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">check</span>
+<span>Apply Recommended Price (₹142.00)</span>
+</button>
+</div>
+<!-- Interactive What-If Simulation Sandbox -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<h3 class="font-title-lg text-title-lg font-bold text-on-surface">Synthetic What-If Simulation</h3>
+</div>
+<button class="font-label-sm text-label-sm text-primary font-bold px-2.5 py-1 rounded bg-surface-container-low hover:bg-surface-container transition-colors" id="reset-sim-btn" type="button">
+        Reset AI
+      </button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">
+      Slide to test real-time pricing elasticity curve and live distributor margin impact.
+    </p>
+<!-- Range Slider Widget -->
+<div class="space-y-2 mb-4">
+<div class="flex justify-between items-baseline">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Simulated Price Point</span>
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg-mobile text-display-lg-mobile font-bold text-primary" id="sim-price-display">₹142.00</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(₹17.00 margin)</span>
+</div>
+</div>
+<input class="w-full h-2.5 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary" id="price-range-slider" max="165" min="135" step="1" type="range" value="142"/>
+<div class="flex justify-between text-on-surface-variant font-data-mono text-[11px] pt-1">
+<span>₹135 (Aggressive)</span>
+<span class="text-primary font-bold">Optimal ₹142</span>
+<span>₹165 (Premium)</span>
+</div>
+</div>
+<!-- Reactive Simulation Outputs -->
+<div class="grid grid-cols-2 gap-3 pt-2">
+<div class="bg-surface-container-low rounded-lg p-3">
+<div class="font-label-sm text-label-sm uppercase text-on-surface-variant font-medium">Simulated Volume</div>
+<div class="font-headline-md text-headline-md font-bold text-on-surface mt-1" id="sim-volume">55 units</div>
+<div class="font-label-sm text-label-sm text-tertiary font-bold mt-0.5" id="sim-vol-delta">+31.0% vs baseline</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-3">
+<div class="font-label-sm text-label-sm uppercase text-on-surface-variant font-medium">Simulated Gross Margin</div>
+<div class="font-headline-md text-headline-md font-bold text-on-surface mt-1" id="sim-profit">₹935</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant font-medium mt-0.5" id="sim-margin-pct">12.0% (₹17.00/u)</div>
+</div>
+</div>
+</div>
+<!-- Alternative Strategy Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md uppercase font-bold text-on-surface">Alternative: Margin Maximizer</span>
+</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">₹154.00</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">(+4.1%)</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-data-mono text-title-md font-bold text-tertiary">₹986 Profit</span>
+<span class="font-label-sm text-label-sm block text-tertiary font-semibold">+2.1% net gain</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2 leading-relaxed">
+      Targeted at non-price-sensitive evening shoppers. Unit demand slows to 34 units/wk while per-unit margin expands to ₹29.00.
+    </p>
+<div class="mt-3 pt-3 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Inventory Runway: 18 days</span>
+<button class="min-h-[44px] px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md font-bold flex items-center gap-1" type="button">
+<span>Inspect Strategy</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Bundle Promotion Opportunity Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase font-bold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">all_inclusive</span> Bundle Promotion Opportunity
+      </span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold">+18.4% Basket Size</span>
+</div>
+<div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg my-2">
+<div class="flex -space-x-2 overflow-hidden flex-shrink-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">liquor</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">grain</span>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-title-md font-bold text-on-surface truncate">Oil (1L) + Tata Salt (1kg)</div>
+<div class="font-body-md text-body-md text-on-surface-variant">Combined Promo: <span class="font-data-mono font-bold text-on-surface">₹165.00</span> (Reg. ₹176)</div>
+</div>
+<button class="min-h-[44px] px-3 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold shrink-0" type="button">
+        Launch Bundle
+      </button>
+</div>
+<!-- Explicit Model Disclaimer -->
+<div class="mt-4 pt-3 flex items-start gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline mt-0.5 flex-shrink-0">info</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant/90 leading-tight">
+        Illustrative elasticity simulation for interface demonstration. Does not claim causal validation or proven business outcomes.
+      </p>
+</div>
+</div>
+</div>
+<script>
+  (function initPriceSimulation() {
+    const slider = document.getElementById('price-range-slider');
+    const displayPrice = document.getElementById('sim-price-display');
+    const displayVol = document.getElementById('sim-volume');
+    const displayVolDelta = document.getElementById('sim-vol-delta');
+    const displayProfit = document.getElementById('sim-profit');
+    const displayMarginPct = document.getElementById('sim-margin-pct');
+    const resetBtn = document.getElementById('reset-sim-btn');
+
+    if (!slider) return;
+
+    const baseCost = 125.0;
+    const basePrice = 148.0;
+    const baseVol = 42.0;
+    const elasticity = -1.42;
+
+    function recalculate(price) {
+      const pricePctChange = (price - basePrice) / basePrice;
+      const volPctChange = pricePctChange * elasticity;
+      const simVolume = Math.max(5, Math.round(baseVol * (1 + volPctChange)));
+      const unitMargin = price - baseCost;
+      const totalGrossProfit = Math.round(simVolume * unitMargin);
+      const grossMarginPct = ((unitMargin / price) * 100).toFixed(1);
+
+      displayPrice.textContent = '₹' + price.toFixed(2);
+      displayVol.textContent = simVolume + ' units';
+      
+      const volDeltaFormatted = (volPctChange >= 0 ? '+' : '') + (volPctChange * 100).toFixed(1) + '% vs baseline';
+      displayVolDelta.textContent = volDeltaFormatted;
+      if (volPctChange >= 0) {
+        displayVolDelta.className = 'font-label-sm text-label-sm text-tertiary font-bold mt-0.5';
+      } else {
+        displayVolDelta.className = 'font-label-sm text-label-sm text-error font-bold mt-0.5';
+      }
+
+      displayProfit.textContent = '₹' + totalGrossProfit.toLocaleString('en-IN');
+      displayMarginPct.textContent = grossMarginPct + '% (₹' + unitMargin.toFixed(2) + '/u)';
+    }
+
+    slider.addEventListener('input', function(e) {
+      recalculate(parseFloat(e.target.value));
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function() {
+        slider.value = 142;
+        recalculate(142);
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary-container font-semibold"><div class="flex items-center justify-around h-16 px-space-xs max-w-lg mx-auto"><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label-sm text-label-sm">Dashboard</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors relative" data-path="billing-pos" href="#"><div class="relative"><span class="material-symbols-outlined text-[22px]">point_of_sale</span><span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[9px]">+</span></div><span class="font-label-sm text-label-sm">Billing POS</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[22px]">inventory_2</span><span class="font-label-sm text-label-sm">Inventory</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] transition-colors relative text-primary-container font-semibold" data-path="ai-pricing" href="#"><div class="relative"><span class="material-symbols-outlined text-[22px] text-primary-container">auto_awesome</span><span class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span></div><span class="font-label-sm text-label-sm">AI Pricing</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[22px]">tune</span><span class="font-label-sm text-label-sm">Settings</span></a></div></nav></body></html>

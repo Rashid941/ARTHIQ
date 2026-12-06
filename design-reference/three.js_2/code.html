@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_41 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_41" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_41');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  /**
+ * ARTHIQ GST Pricing & Economics Calculator Engine
+ * Core Pure Financial Calculation Library (Zero UI / Framework Independent)
+ *
+ * Statutory & Accounting Conventions:
+ * 1. Reverse GST Tax Extraction:
+ *    Taxable Selling Value = MRP / (1 + r)
+ *    Total GST = MRP - Taxable Selling Value (calculated from unrounded values)
+ * 2. Statutory CGST/SGST Split & Deterministic 1-Paisa Allocation:
+ *    CGST = round(Total GST / 2)
+ *    SGST = Total GST - CGST  (Guarantees CGST + SGST === Total GST exactly)
+ * 3. Pre-Tax Gross Margin & Markup:
+ *    Pre-Tax Gross Margin = Taxable Selling Value - Purchase Cost
+ *    Margin % = (Pre-Tax Gross Margin / Taxable Selling Value) * 100
+ *    Markup % = (Pre-Tax Gross Margin / Purchase Cost) * 100
+ * 4. Division-by-Zero / Edge-Case Guards:
+ *    When Taxable Selling Value <= 0 or Purchase Cost <= 0, percentages evaluate
+ *    safely to null (rendered as 'N/A' in UI) rather than NaN or Infinity.
+ * 5. Full Decimal-Safe / Integer-Paise Arithmetic:
+ *    Monetary calculations are protected using integer paise representations
+ *    and EPSILON-stabilized rounding to eliminate IEEE 754 binary floating-point drift.
+ */
+
+export type GSTSlab = 0 | 0.05 | 0.12 | 0.18 | 0.28;
+
+export interface PricingCalculationInput {
+  purchaseCost: number; // Wholesale cost (net of input tax credit)
+  sellingPriceMRP: number; // GST-inclusive customer retail MRP
+  gstRate: GSTSlab; // GST Slab Rate (0, 0.05, 0.12, 0.18, 0.28)
+}
+
+export interface PricingCalculationResult {
+  taxableValue: number; // 2 decimal places (rupees)
+  totalGST: number; // 2 decimal places (rupees)
+  cgst: number; // 2 decimal places (rupees)
+  sgst: number; // 2 decimal places (rupees)
+  preTaxGrossMargin: number; // 2 decimal places (rupees)
+  marginPercentage: number | null; // Rounded to 1 decimal place (or null if N/A)
+  markupPercentage: number | null; // Rounded to 1 decimal place (or null if N/A)
+  isNegativeMargin: boolean;
+  isBreakEven: boolean;
+  raw: {
+    taxableValue: number;
+    totalGST: number;
+    cgst: number;
+    sgst: number;
+    preTaxGrossMargin: number;
+    marginPercentage: number | null;
+    markupPercentage: number | null;
+  };
+}
+
+export interface ValidationIssue {
+  field: 'purchaseCost' | 'sellingPriceMRP' | 'gstRate';
+  message: string;
+}
+
+export interface ValidationResult {
+  isValid: boolean;
+  errors: ValidationIssue[];
+}
+
+/**
+ * Standard monetary rounding: Rounds a numeric value to two decimal places (nearest paisa).
+ * Uses EPSILON offset to eliminate IEEE 754 floating-point representation drift (e.g. 1.005 rounding).
+ */
+export function roundCurrency(amount: number): number {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+/**
+ * Single-decimal percentage rounding (e.g. 21.42857% -> 21.4%).
+ */
+export function roundPercentage(percent: number): number {
+  return Math.round((percent + Number.EPSILON) * 10) / 10;
+}
+
+/**
+ * Validates raw numeric inputs against ARTHIQ financial constraints.
+ */
+export function validatePricingInputs(
+  purchaseCost: unknown,
+  sellingPriceMRP: unknown,
+  gstRate: unknown
+): ValidationResult {
+  const errors: ValidationIssue[] = [];
+
+  // Purchase Cost Validation
+  if (typeof purchaseCost !== 'number' || Number.isNaN(purchaseCost) || !Number.isFinite(purchaseCost)) {
+    errors.push({ field: 'purchaseCost', message: 'Purchase cost must be a valid finite number.' });
+  } else if (purchaseCost < 0) {
+    errors.push({ field: 'purchaseCost', message: 'Purchase cost cannot be negative.' });
+  }
+
+  // Selling Price MRP Validation
+  if (typeof sellingPriceMRP !== 'number' || Number.isNaN(sellingPriceMRP) || !Number.isFinite(sellingPriceMRP)) {
+    errors.push({ field: 'sellingPriceMRP', message: 'Selling price (MRP) must be a valid finite number.' });
+  } else if (sellingPriceMRP < 0) {
+    errors.push({ field: 'sellingPriceMRP', message: 'Selling price (MRP) cannot be negative.' });
+  }
+
+  // GST Slab Validation
+  const validSlabs: GSTSlab[] = [0, 0.05, 0.12, 0.18, 0.28];
+  if (typeof gstRate !== 'number' || !validSlabs.includes(gstRate as GSTSlab)) {
+    errors.push({
+      field: 'gstRate',
+      message: 'GST slab must be one of 0, 0.05 (5%), 0.12 (12%), 0.18 (18%), or 0.28 (28%).',
+    });
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+  };
+}
+
+/**
+ * Pure calculation function for single-slab unit economics.
+ * Computes exact taxable value, statutory tax split (CGST/SGST with deterministic
+ * 1-paisa allocation), gross margin, and ratio metrics.
+ */
+export function calculateGSTEconomics(input: PricingCalculationInput): PricingCalculationResult {
+  const { purchaseCost, sellingPriceMRP, gstRate } = input;
+
+  if (purchaseCost < 0 || sellingPriceMRP < 0) {
+    throw new Error('Negative financial values are not allowed in calculations.');
+  }
+
+  // 1. Taxable Selling Value (Ex-GST)
+  // Taxable = MRP / (1 + rate)
+  const rawTaxableValue = gstRate === 0 ? sellingPriceMRP : sellingPriceMRP / (1 + gstRate);
+  const roundedTaxableValue = roundCurrency(rawTaxableValue);
+
+  // 2. Total GST & Statutory Component Allocation
+  // Total GST = MRP - Taxable Value (unrounded for precision fidelity)
+  const rawTotalGST = gstRate === 0 ? 0 : sellingPriceMRP - rawTaxableValue;
+  const roundedTotalGST = roundCurrency(rawTotalGST);
+
+  // Statutory Split:
+  // CGST = round(Total GST / 2)
+  // SGST = Total GST - CGST (Ensures CGST + SGST === Total GST exactly with 0 drift)
+  let roundedCGST = 0;
+  let roundedSGST = 0;
+
+  if (roundedTotalGST > 0) {
+    roundedCGST = roundCurrency(roundedTotalGST / 2);
+    roundedSGST = roundCurrency(roundedTotalGST - roundedCGST);
+  }
+
+  // 3. Pre-Tax Gross Margin
+  // Pre-Tax Margin = Taxable Selling Value - Purchase Cost
+  const rawPreTaxGrossMargin = rawTaxableValue - purchaseCost;
+  const roundedPreTaxGrossMargin = roundCurrency(rawPreTaxGrossMargin);
+
+  // 4. Margin % and Markup % guards (Safeguard against division-by-zero / NaN / Infinity)
+  let rawMarginPercentage: number | null = null;
+  let roundedMarginPercentage: number | null = null;
+
+  if (rawTaxableValue > 0) {
+    rawMarginPercentage = (rawPreTaxGrossMargin / rawTaxableValue) * 100;
+    roundedMarginPercentage = roundPercentage(rawMarginPercentage);
+  }
+
+  let rawMarkupPercentage: number | null = null;
+  let roundedMarkupPercentage: number | null = null;
+
+  if (purchaseCost > 0) {
+    rawMarkupPercentage = (rawPreTaxGrossMargin / purchaseCost) * 100;
+    roundedMarkupPercentage = roundPercentage(rawMarkupPercentage);
+  } else if (purchaseCost === 0 && sellingPriceMRP > 0) {
+    // If purchase cost is 0 and there is positive selling value, markup percentage is undefined (suppressed to null)
+    rawMarkupPercentage = null;
+    roundedMarkupPercentage = null;
+  } else if (purchaseCost > 0 && sellingPriceMRP === 0) {
+    rawMarkupPercentage = -100.0;
+    roundedMarkupPercentage = -100.0;
+  }
+
+  // 5. Margin condition flags
+  const isNegativeMargin = roundedPreTaxGrossMargin < 0;
+  const isBreakEven = roundedPreTaxGrossMargin === 0;
+
+  return {
+    taxableValue: roundedTaxableValue,
+    totalGST: roundedTotalGST,
+    cgst: roundedCGST,
+    sgst: roundedSGST,
+    preTaxGrossMargin: roundedPreTaxGrossMargin,
+    marginPercentage: roundedMarginPercentage,
+    markupPercentage: roundedMarkupPercentage,
+    isNegativeMargin,
+    isBreakEven,
+    raw: {
+      taxableValue: rawTaxableValue,
+      totalGST: rawTotalGST,
+      cgst: roundedCGST,
+      sgst: roundedSGST,
+      preTaxGrossMargin: rawPreTaxGrossMargin,
+      marginPercentage: rawMarginPercentage,
+      markupPercentage: rawMarkupPercentage,
+    },
+  };
+}
+
+/**
+ * Calculates comparative unit economics across all standard Indian GST slabs (0%, 5%, 12%, 18%, 28%).
+ */
+export function calculateAllGSTComparisonMatrix(
+  purchaseCost: number,
+  sellingPriceMRP: number
+): Record<'0%' | '5%' | '12%' | '18%' | '28%', PricingCalculationResult> {
+  return {
+    '0%': calculateGSTEconomics({ purchaseCost, sellingPriceMRP, gstRate: 0 }),
+    '5%': calculateGSTEconomics({ purchaseCost, sellingPriceMRP, gstRate: 0.05 }),
+    '12%': calculateGSTEconomics({ purchaseCost, sellingPriceMRP, gstRate: 0.12 }),
+    '18%': calculateGSTEconomics({ purchaseCost, sellingPriceMRP, gstRate: 0.18 }),
+    '28%': calculateGSTEconomics({ purchaseCost, sellingPriceMRP, gstRate: 0.28 }),
+  };
+}
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_41 -->
+</body>
+</html>

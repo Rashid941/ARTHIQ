@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_stack" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#faf8ff;}body{overscroll-behavior:none;color:#131b2e;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-container": "#eaedff", "inverse-primary": "#c3c0ff", "primary-container": "#4f46e5", "inverse-surface": "#283044", "inverse-on-surface": "#eef0ff", "tertiary-fixed": "#6ffbbe", "tertiary-container": "#006e4b", "on-tertiary": "#ffffff", "tertiary": "#005338", "surface-variant": "#dae2fd", "error-container": "#ffdad6", "background": "#faf8ff", "tertiary-fixed-dim": "#4edea3", "surface-container-highest": "#dae2fd", "on-secondary-fixed-variant": "#004c6e", "surface": "#faf8ff", "on-surface-variant": "#464555", "primary": "#3525cd", "surface-tint": "#4d44e3", "on-secondary": "#ffffff", "on-primary-container": "#dad7ff", "on-secondary-container": "#004666", "on-tertiary-container": "#67f4b7", "on-tertiary-fixed": "#002113", "surface-container-high": "#e2e7ff", "secondary-fixed-dim": "#89ceff", "on-primary-fixed": "#0f0069", "secondary-fixed": "#c9e6ff", "on-error-container": "#93000a", "secondary": "#006591", "surface-bright": "#faf8ff", "on-primary-fixed-variant": "#3323cc", "on-secondary-fixed": "#001e2f", "outline": "#777587", "on-error": "#ffffff", "secondary-container": "#39b8fd", "surface-container-lowest": "#ffffff", "error": "#ba1a1a", "primary-fixed-dim": "#c3c0ff", "outline-variant": "#c7c4d8", "on-surface": "#131b2e", "surface-container-low": "#f2f3ff", "on-tertiary-fixed-variant": "#005236", "on-background": "#131b2e", "surface-dim": "#d2d9f4", "on-primary": "#ffffff", "primary-fixed": "#e2dfff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-xl": "2rem", "gutter-tablet": "1.25rem", "space-lg": "1.5rem", "space-2xl": "3rem", "space-xs": "0.25rem", "margin-tablet": "1.5rem", "margin-desktop": "2rem", "gutter-desktop": "1.5rem", "margin": "1rem", "gutter": "1rem", "space-md": "1rem" }, fontFamily: { "body-lg": ["Inter"], "headline-lg": ["Space Grotesk"], "display-lg": ["Space Grotesk"], "label-lg": ["Inter"], "title-lg": ["Inter"], "headline-lg-mobile": ["Space Grotesk"], "display-lg-mobile": ["Space Grotesk"], "label-sm": ["Inter"], "headline-md": ["Space Grotesk"], "label-md": ["Inter"], "body-md": ["Inter"], "data-mono": ["Space Grotesk"], "title-md": ["Inter"] }, fontSize: { "body-lg": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "title-lg": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "data-mono": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex flex-col"><div class="flex items-center gap-space-xs"><h1 class="font-headline-md text-headline-md text-on-surface leading-tight tracking-tight">Product Management</h1></div><div class="flex items-center gap-1"><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold tracking-wide">ARTHIQ Demo Clothing Store</span></div></div></div><div class="flex items-center gap-space-xs"><button aria-label="Close modal" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface px-margin pb-safe"><div class="flex flex-col w-full pb-24">
+<!-- Demo Data Banner -->
+<div class="flex items-center justify-between px-space-md py-space-sm bg-surface-container rounded-lg mb-space-md shadow-sm">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0">info</span>
+<span class="font-label-sm text-label-sm text-primary tracking-wide truncate">SAMPLE DEMO DATA — Illustrative catalog entries</span>
+</div>
+<span class="font-data-mono text-label-sm px-1.5 py-0.5 rounded bg-primary text-on-primary font-semibold flex-shrink-0">v2.4</span>
+</div>
+<form class="flex flex-col gap-space-md" id="productForm" onsubmit="event.preventDefault();">
+<!-- 1. Basic Details Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">inventory_2</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Basic Details</h2>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary-container bg-tertiary-fixed/30 px-2 py-0.5 rounded-full flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> 1/3 Complete
+        </span>
+</div>
+<!-- Product Name -->
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="prodName">
+<span>Product Name <span class="text-error font-bold">*</span></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">Max 80 chars</span>
+</label>
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-low text-on-surface font-body-lg text-body-lg rounded-lg px-space-md py-3 pr-10 focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all placeholder:text-outline" id="prodName" placeholder="e.g. Tata Tea Gold 500g" required="" type="text" value="Tata Tea Gold 500g">
+<span class="material-symbols-outlined absolute right-3 text-tertiary-container text-[20px]">check_circle</span>
+</div>
+</div>
+<!-- Category Selection -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface">Category <span class="text-error font-bold">*</span></label>
+<span class="font-label-sm text-label-sm text-primary font-semibold cursor-pointer">View All</span>
+</div>
+<div class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none" id="categoryContainer">
+<button class="category-pill flex-shrink-0 px-3.5 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-primary-container text-on-primary shadow-sm" data-category="fmcg" type="button">
+<span class="material-symbols-outlined text-[16px]">shopping_basket</span>
+            FMCG &amp; Groceries
+          </button>
+<button class="category-pill flex-shrink-0 px-3.5 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-high text-on-surface hover:bg-surface-variant" data-category="apparel" type="button">
+<span class="material-symbols-outlined text-[16px]">checkroom</span>
+            Apparel &amp; Textiles
+          </button>
+<button class="category-pill flex-shrink-0 px-3.5 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-high text-on-surface hover:bg-surface-variant" data-category="personal" type="button">
+<span class="material-symbols-outlined text-[16px]">soap</span>
+            Personal Care
+          </button>
+<button class="category-pill flex-shrink-0 px-3.5 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-high text-on-surface hover:bg-surface-variant" data-category="dairy" type="button">
+<span class="material-symbols-outlined text-[16px]">local_cafe</span>
+            Dairy &amp; Cold Chain
+          </button>
+<button class="category-pill flex-shrink-0 px-3.5 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-high text-on-surface hover:bg-surface-variant" data-category="beverages" type="button">
+<span class="material-symbols-outlined text-[16px]">water_full</span>
+            Beverages
+          </button>
+</div>
+</div>
+<!-- Description -->
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="prodDesc">
+<span>Description <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">(Optional)</span></span>
+<span class="font-data-mono text-label-sm text-on-surface-variant">54/200</span>
+</label>
+<textarea class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md rounded-lg p-space-md focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all placeholder:text-outline resize-none" id="prodDesc" placeholder="Add short summary, pack notes, shelf life..." rows="2">High-quality orthodox leaf tea blend with 15% long leaves</textarea>
+</div>
+</div>
+<!-- 2. Identifiers Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">qr_code_scanner</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Identifiers &amp; Tracking</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/50 px-2 py-0.5 rounded-full font-semibold">POS Ready</span>
+</div>
+<!-- SKU -->
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface" for="skuInput">Stock Keeping Unit (SKU)</label>
+<div class="flex items-center gap-2">
+<div class="relative flex-1">
+<input class="w-full bg-surface-container-low text-on-surface font-data-mono text-data-mono font-semibold rounded-lg px-space-md py-3 uppercase tracking-wider focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all" id="skuInput" type="text" value="TAT-TEA-50">
+</div>
+<button class="h-12 px-3.5 bg-surface-container-high hover:bg-surface-variant active:scale-95 text-primary rounded-lg flex items-center gap-1 font-label-md text-label-md font-semibold transition-all flex-shrink-0" onclick="generateSKU()" title="Auto-generate SKU" type="button">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span>Auto</span>
+</button>
+</div>
+</div>
+<!-- Barcode / EAN -->
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface" for="barcodeInput">Barcode / EAN-13</label>
+<div class="flex items-center gap-2">
+<div class="relative flex-1">
+<input class="w-full bg-surface-container-low text-on-surface font-data-mono text-data-mono rounded-lg px-space-md py-3 tracking-widest focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all" id="barcodeInput" type="text" value="8901030383721">
+</div>
+<button class="h-12 w-12 bg-primary-container text-on-primary active:scale-95 rounded-lg flex items-center justify-center shadow-sm transition-all flex-shrink-0" id="scanBtn" onclick="triggerScanHaptic()" title="Scan with Camera" type="button">
+<span class="material-symbols-outlined text-[22px]">photo_camera</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 3. Pricing & Economics Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">currency_rupee</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Pricing &amp; Economics</h2>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary-container bg-tertiary-fixed/30 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Live Calc
+</span>
+</div>
+
+<!-- Purchase Price vs Selling Price Grid -->
+<div class="grid grid-cols-2 gap-3">
+<!-- Purchase Price -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface flex items-center justify-between" for="purchasePrice">
+<span class="font-semibold text-on-surface">Wholesale Cost</span>
+<span class="material-symbols-outlined text-[16px] text-outline" title="Net acquisition cost per unit">help</span>
+</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 font-headline-md text-label-lg text-outline">₹</span>
+<input class="w-full bg-surface-container-low text-on-surface font-data-mono text-data-mono font-semibold rounded-lg pl-7 pr-3 py-3 focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all" id="purchasePrice" min="0" oninput="recalculateEconomics()" step="0.01" type="number" value="340.00">
+</div>
+<div class="flex flex-col gap-0.5 pt-0.5">
+<span class="font-label-sm text-label-sm text-tertiary-container flex items-center gap-0.5 font-medium">
+<span class="material-symbols-outlined text-[14px]">verified</span> Net of Input Credit
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Assuming wholesale cost net of GST input credit</span>
+</div>
+</div>
+
+<!-- Selling Price -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface flex items-center justify-between" for="sellingPrice">
+<span class="font-semibold text-on-surface">Selling MRP <span class="text-error font-bold">*</span></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">GST-Inc</span>
+</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 font-headline-md text-label-lg text-primary">₹</span>
+<input class="w-full bg-surface-container-low text-on-surface font-data-mono text-data-mono font-bold rounded-lg pl-7 pr-3 py-3 focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all" id="sellingPrice" min="0" oninput="recalculateEconomics()" step="0.01" type="number" value="400.00">
+</div>
+<div class="flex flex-col gap-0.5 pt-0.5">
+<span class="font-label-sm text-label-sm text-tertiary-container flex items-center gap-0.5 font-medium">
+<span class="material-symbols-outlined text-[14px]">point_of_sale</span> Customer MRP
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Billed gross customer price (inclusive of GST)</span>
+</div>
+</div>
+</div>
+
+<!-- Unit of Measure -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface">Base Unit</label>
+<div class="grid grid-cols-3 gap-2" id="unitContainer">
+<button class="unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-primary-container text-on-primary shadow-sm text-center transition-all" data-unit="pcs" type="button">Pcs / Unit</button>
+<button class="unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-unit="kg" type="button">Kilogram (kg)</button>
+<button class="unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-unit="gm" type="button">Grams (g)</button>
+<button class="unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-unit="litre" type="button">Litre (L)</button>
+<button class="unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-unit="box" type="button">Box / Ctn</button>
+<button class="unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-unit="pack" type="button">Pack / Pouch</button>
+</div>
+</div>
+
+<!-- Tax Slab (GST) Selector -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold">GST Tax Slab <span class="text-error font-bold">*</span></label>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-data-mono">HSN: 09024020</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5" id="taxContainer">
+<button class="tax-btn py-2 rounded-lg font-data-mono text-label-md font-medium bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-rate="0" type="button">0%</button>
+<button class="tax-btn py-2 rounded-lg font-data-mono text-label-md font-bold bg-primary-container text-on-primary shadow-sm text-center transition-all" data-rate="5" type="button">5%</button>
+<button class="tax-btn py-2 rounded-lg font-data-mono text-label-md font-medium bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-rate="12" type="button">12%</button>
+<button class="tax-btn py-2 rounded-lg font-data-mono text-label-md font-medium bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-rate="18" type="button">18%</button>
+<button class="tax-btn py-2 rounded-lg font-data-mono text-label-md font-medium bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all" data-rate="28" type="button">28%</button>
+</div>
+</div>
+
+<!-- CALCULATED GROSS MARGIN BOX -->
+<div class="rounded-xl bg-surface-container p-space-md flex flex-col gap-space-sm shadow-inner relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">
+Frontend-derived informational estimates • Not a backend prediction
+</span>
+<span class="material-symbols-outlined text-primary text-[18px]">calculate</span>
+</div>
+
+<!-- Dynamic Active Slab Stat Tiles -->
+<div class="grid grid-cols-2 gap-space-sm pt-1">
+<!-- Pre-Tax Gross Margin Stat -->
+<div class="flex flex-col bg-surface-container-lowest p-2.5 rounded-lg shadow-sm border border-surface-container" id="marginCard">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Pre-Tax Gross Margin</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-tertiary font-bold tracking-tight" id="marginVal">+₹40.95</span>
+</div>
+<div class="mt-1 flex items-center gap-1">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded font-bold bg-tertiary-fixed text-on-tertiary-fixed" id="marginPctBadge">
++10.8%
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">of taxable value</span>
+</div>
+</div>
+<!-- Markup Stat -->
+<div class="flex flex-col bg-surface-container-lowest p-2.5 rounded-lg shadow-sm border border-surface-container" id="markupCard">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Markup on Purchase Cost</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-secondary font-bold tracking-tight" id="markupVal">+12.0%</span>
+</div>
+<div class="mt-1 flex items-center gap-1">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded font-semibold bg-secondary-fixed text-on-secondary-fixed" id="markupBadge">
+Pre-tax / Cost
+</span>
+</div>
+</div>
+</div>
+
+<!-- Loss Alert Banner (Dynamic) -->
+<div class="hidden items-center gap-2 p-2 bg-error-container text-on-error-container rounded-lg font-label-sm text-label-sm" id="lossWarning">
+<span class="material-symbols-outlined text-error text-[18px] flex-shrink-0">warning</span>
+<span><strong>Negative Margin Alert:</strong> Taxable selling price is below wholesale cost for this tax rate.</span>
+</div>
+
+<!-- Detailed Accounting Breakdown for Active Slab -->
+<div class="bg-surface-container-lowest/80 rounded-lg p-2.5 flex flex-col gap-2 border border-surface-container">
+<div class="flex items-center justify-between pb-1 border-b border-surface-container">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Gross Price Difference (Spread)</span>
+<span class="font-data-mono text-label-md font-semibold text-on-surface" id="grossSpreadVal">₹60.00 (₹400.00 - ₹340.00)</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Taxable Pre-Tax Selling Value:</span>
+<strong class="font-data-mono text-on-surface" id="taxableVal">₹380.95</strong>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>GST Component (<span id="taxRateLabel">5%</span>):</span>
+<strong class="font-data-mono text-on-surface" id="netTaxVal">₹19.05</strong>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pl-2">
+<span>• CGST (<span id="cgstPctLabel">2.5%</span>): <strong class="font-data-mono text-on-surface" id="cgstVal">₹9.52</strong></span>
+<span>• SGST (<span id="sgstPctLabel">2.5%</span>): <strong class="font-data-mono text-on-surface" id="sgstVal">₹9.53</strong></span>
+</div>
+</div>
+
+<!-- All GST Slabs Comparison Matrix / Breakdown -->
+<div class="flex flex-col gap-1.5 pt-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[18px]">table_chart</span>
+All GST Slabs Comparison Matrix
+</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Cost: ₹340 | MRP: ₹400</span>
+</div>
+<div class="overflow-x-auto rounded-lg border border-surface-container bg-surface-container-lowest">
+<table class="w-full text-left font-data-mono text-label-sm border-collapse">
+<thead>
+<tr class="bg-surface-container-high text-on-surface-variant font-semibold border-b border-surface-container">
+<th class="py-2 px-2">Slab</th>
+<th class="py-2 px-2">Taxable</th>
+<th class="py-2 px-2">GST (CGST/SGST)</th>
+<th class="py-2 px-2">Margin (% Taxable)</th>
+<th class="py-2 px-2 text-right">Markup</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container text-on-surface" id="matrixTableBody">
+<tr class="hover:bg-surface-container-low transition-colors" id="row-0">
+<td class="py-2 px-2 font-bold text-primary">0%</td>
+<td class="py-2 px-2">₹400.00</td>
+<td class="py-2 px-2 text-outline">₹0.00 <span class="font-label-sm">(0.00/0.00)</span></td>
+<td class="py-2 px-2 font-semibold text-tertiary">+₹60.00 <span class="font-normal">(+15.0%)</span></td>
+<td class="py-2 px-2 text-right font-semibold text-secondary">+17.6%</td>
+</tr>
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors" id="row-5">
+<td class="py-2 px-2 font-bold text-primary">5% ★</td>
+<td class="py-2 px-2">₹380.95</td>
+<td class="py-2 px-2">₹19.05 <span class="font-label-sm">(9.52/9.53)</span></td>
+<td class="py-2 px-2 font-semibold text-tertiary">+₹40.95 <span class="font-normal">(+10.8%)</span></td>
+<td class="py-2 px-2 text-right font-semibold text-secondary">+12.0%</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors" id="row-12">
+<td class="py-2 px-2 font-bold text-primary">12%</td>
+<td class="py-2 px-2">₹357.14</td>
+<td class="py-2 px-2">₹42.86 <span class="font-label-sm">(21.43/21.43)</span></td>
+<td class="py-2 px-2 font-semibold text-tertiary">+₹17.14 <span class="font-normal">(+4.8%)</span></td>
+<td class="py-2 px-2 text-right font-semibold text-secondary">+5.0%</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors bg-error-container/20" id="row-18">
+<td class="py-2 px-2 font-bold text-error">18%</td>
+<td class="py-2 px-2">₹338.98</td>
+<td class="py-2 px-2">₹61.02 <span class="font-label-sm">(30.51/30.51)</span></td>
+<td class="py-2 px-2 font-semibold text-error">-₹1.02 <span class="font-normal">(-0.3%)</span></td>
+<td class="py-2 px-2 text-right font-semibold text-error">-0.3%</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors bg-error-container/30" id="row-28">
+<td class="py-2 px-2 font-bold text-error">28%</td>
+<td class="py-2 px-2">₹312.50</td>
+<td class="py-2 px-2">₹87.50 <span class="font-label-sm">(43.75/43.75)</span></td>
+<td class="py-2 px-2 font-semibold text-error">-₹27.50 <span class="font-normal">(-8.8%)</span></td>
+<td class="py-2 px-2 text-right font-semibold text-error">-8.1%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- Formula note -->
+<p class="font-label-sm text-label-sm text-on-surface-variant/90 leading-tight pt-1">Taxable value = Selling Price ÷ (1 + GST rate). Pre-tax gross margin = Taxable value − Wholesale cost. Markup = Margin ÷ Cost. High-precision rule (e.g., Cost ₹22.00, MRP ₹28.00 at 28%): Taxable ₹21.88, Total GST ₹6.13 (CGST ₹3.06 + SGST ₹3.07 with 1-paisa remainder assigned to SGST), Pre-tax margin -₹0.13 (-0.6%), Markup -0.6%. All figures are frontend-derived informational estimates.</p>
+</div>
+</div>
+<!-- 4. Validation & Error Handling State Indicator -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between" id="statusIndicatorCard">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center flex-shrink-0" id="statusIconBox">
+<span class="material-symbols-outlined text-on-tertiary-fixed text-[20px]" id="statusIcon">task_alt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate" id="statusTitle">All required fields valid</span>
+<span class="font-label-sm text-label-sm text-tertiary-container truncate" id="statusSubtitle">Active slab (5% GST): +₹40.95 positive margin passed</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-tertiary-container font-label-sm text-label-sm font-semibold flex-shrink-0" id="statusBadge">
+<span>Ready</span>
+<span class="material-symbols-outlined text-[16px]">done_all</span>
+</div>
+</div>
+</form>
+<!-- 5. Sticky Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-surface/90 backdrop-blur-xl px-margin py-3 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)] flex items-center gap-3">
+<button class="flex-1 h-12 bg-surface-container-high hover:bg-surface-variant active:scale-98 text-on-surface font-label-lg text-label-lg rounded-lg flex items-center justify-center transition-all" onclick="history.back()" type="button">
+      Cancel
+    </button>
+<button class="flex-[2] h-12 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg flex items-center justify-center gap-2 shadow-md hover:bg-primary active:scale-98 transition-all" id="saveBtn" onclick="saveProduct()" type="button">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>Save to Inventory</span>
+</button>
+</div>
+</div>
+<script>
+  let activeTaxRate = 5;
+
+  // Category Selector toggle
+  document.querySelectorAll('.category-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.category-pill').forEach(b => {
+        b.className = 'category-pill flex-shrink-0 px-3.5 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-high text-on-surface hover:bg-surface-variant';
+      });
+      btn.className = 'category-pill flex-shrink-0 px-3.5 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-primary-container text-on-primary shadow-sm';
+    });
+  });
+
+  // Unit Selector toggle
+  document.querySelectorAll('.unit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.unit-btn').forEach(b => {
+        b.className = 'unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all';
+      });
+      btn.className = 'unit-btn py-2.5 px-2 rounded-lg font-label-md text-label-md font-semibold bg-primary-container text-on-primary shadow-sm text-center transition-all';
+    });
+  });
+
+  // Tax Rate Selector toggle
+  document.querySelectorAll('.tax-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tax-btn').forEach(b => {
+        b.className = 'tax-btn py-2 rounded-lg font-data-mono text-label-md font-medium bg-surface-container-high text-on-surface hover:bg-surface-variant text-center transition-all';
+      });
+      btn.className = 'tax-btn py-2 rounded-lg font-data-mono text-label-md font-bold bg-primary-container text-on-primary shadow-sm text-center transition-all';
+      activeTaxRate = parseFloat(btn.getAttribute('data-rate'));
+      recalculateEconomics();
+    });
+  });
+
+  // Live Math calculations
+  function recalculateEconomics() {
+    const costInput = document.getElementById('purchasePrice');
+    const sellingInput = document.getElementById('sellingPrice');
+    
+    let cost = parseFloat(costInput.value) || 0;
+    let selling = parseFloat(sellingInput.value) || 0;
+
+    // Non-negative safeguards
+    if (cost < 0) { cost = 0; costInput.value = '0.00'; }
+    if (selling < 0) { selling = 0; sellingInput.value = '0.00'; }
+
+    const marginAmt = selling - cost;
+    const marginPct = selling > 0 ? (marginAmt / selling) * 100 : 0;
+    const markupPct = cost > 0 ? (marginAmt / cost) * 100 : 0;
+
+    // Tax calculation assuming Selling Price is GST-inclusive
+    const baseSellingPrice = selling / (1 + (activeTaxRate / 100));
+    const totalTax = selling - baseSellingPrice;
+    const halfTax = totalTax / 2;
+
+    document.getElementById('marginVal').textContent = '₹' + marginAmt.toFixed(2);
+    document.getElementById('marginPctBadge').textContent = (marginPct >= 0 ? '+' : '') + marginPct.toFixed(1) + '%';
+    document.getElementById('markupVal').textContent = markupPct.toFixed(1) + '%';
+    
+    document.getElementById('taxRateLabel').textContent = activeTaxRate + '%';
+    document.getElementById('netTaxVal').textContent = '₹' + totalTax.toFixed(2) + ' Total Tax';
+    document.getElementById('cgstVal').textContent = '₹' + halfTax.toFixed(2);
+    document.getElementById('sgstVal').textContent = '₹' + halfTax.toFixed(2);
+  }
+
+  function generateSKU() {
+    const prefixes = ['TAT', 'ITC', 'BRT', 'NES', 'AMU'];
+    const randPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const randNum = Math.floor(1000 + Math.random() * 9000);
+    const generated = `${randPrefix}-TEA-${randNum.toString().substring(0, 2)}`;
+    document.getElementById('skuInput').value = generated;
+  }
+
+  function triggerScanHaptic() {
+    const scanBtn = document.getElementById('scanBtn');
+    scanBtn.classList.add('bg-tertiary-container');
+    setTimeout(() => {
+      scanBtn.classList.remove('bg-tertiary-container');
+      const randomEAN = '890' + Math.floor(1000000000 + Math.random() * 9000000000);
+      document.getElementById('barcodeInput').value = randomEAN;
+    }, 300);
+  }
+
+  function saveProduct() {
+    const saveBtn = document.getElementById('saveBtn');
+    const originalContent = saveBtn.innerHTML;
+    saveBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">sync</span><span>Syncing...</span>';
+    saveBtn.disabled = true;
+
+    setTimeout(() => {
+      saveBtn.className = 'flex-[2] h-12 bg-tertiary-container text-on-tertiary font-label-lg text-label-lg rounded-lg flex items-center justify-center gap-2 shadow-md transition-all';
+      saveBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">done</span><span>Saved to Catalog!</span>';
+      setTimeout(() => {
+        history.back();
+      }, 700);
+    }, 600);
+  }
+</script></main>
+
+</body></html>

@@ -1,0 +1,379 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Keyboard,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { OTPField, OTPStatus } from "react-native-otpkit";
+import { useRouter } from "expo-router";
+import { AuthShell } from "../../components/auth/AuthShell";
+import { AuthButton, AuthField, AuthLink } from "../../components/auth/AuthPrimitives";
+import { AppText } from "../../components/ui/AppText";
+import { useAuth } from "../../contexts/AuthContext";
+import { useTheme } from "../../contexts/ThemeContext";
+import { clearAuthFlow, getAuthFlow, setAuthFlow, updateAuthFlow, AuthFlowState } from "../../services/authFlow";
+import { requestOtp, verifyOtp } from "../../services/auth";
+
+export default function VerifyScreen() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const {
+    establishSession,
+    register,
+    prepareOtpListener,
+    stopOtpListener,
+    otpCode,
+    otpListenerStatus,
+  } = useAuth();
+  const [flow, setFlow] = useState<AuthFlowState | null>(() => getAuthFlow());
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [error, setError] = useState("");
+  const [seconds, setSeconds] = useState(() => getAuthFlow()?.resendAfter ?? 0);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const busy = useRef(false);
+  const lastAutoCode = useRef<string | null>(null);
+  const rotation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (flow) return;
+    router.replace("/(auth)/credentials?method=email&flow=login");
+  }, [flow, router]);
+
+  useEffect(() => {
+    if (!flow || seconds <= 0) return;
+    const timer = setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [flow, seconds > 0]);
+
+  const isReset = flow?.purpose === "password_reset";
+  const detecting = flow?.channel === "sms" && otpListenerStatus === "listening";
+  const detected = flow?.channel === "sms" && otpListenerStatus === "received" && !!otpCode;
+  const title = isReset ? "Reset your password." : flow?.channel === "sms" ? "Verify your mobile number." : "Verify your email address.";
+  const maskedPhone = flow?.channel === "sms"
+    ? `${flow.destination.match(/^\+\d{1,3}/)?.[0] ?? "+"} ••••• •${flow.destination.replace(/\D/g, "").slice(-4)}`
+    : null;
+  const description = flow?.channel === "email"
+    ? `Enter the verification code sent to ${flow.destination}.`
+    : `Enter the 6-digit code sent to ${maskedPhone ?? "your mobile number"}.`;
+
+  useEffect(() => {
+    if (!detecting && !loading) {
+      rotation.stopAnimation();
+      rotation.setValue(0);
+      return;
+    }
+    const spin = Animated.loop(Animated.timing(rotation, {
+      toValue: 1,
+      duration: 950,
+      useNativeDriver: true,
+    }));
+    spin.start();
+    return () => spin.stop();
+  }, [detecting, loading, rotation]);
+
+  const finishAuthentication = async (tokens: Parameters<typeof establishSession>[0], rememberMe: boolean) => {
+    stopOtpListener();
+    await establishSession(tokens, rememberMe);
+    clearAuthFlow();
+  };
+
+  const submitCode = async (candidate = code) => {
+    const activeFlow = flow;
+    const value = candidate.replace(/\D/g, "").slice(0, 6);
+    if (!activeFlow || value.length !== 6 || busy.current) return;
+    busy.current = true;
+    Keyboard.dismiss();
+    setError("");
+    setLoading(true);
+    try {
+      if (activeFlow.purpose === "password_reset") {
+        if (newPassword.length < 8 || newPassword.length > 128) {
+          throw new Error("Choose a password with 8 to 128 characters.");
+        }
+        if (newPassword !== confirmPassword) throw new Error("The passwords do not match.");
+      }
+      if (!activeFlow.verificationId) {
+        throw new Error("The provider has not accepted a code yet. Wait for the resend timer, then try again.");
+      }
+
+      const result = await verifyOtp({
+        verificationId: activeFlow.verificationId,
+        destination: activeFlow.destination,
+        channel: activeFlow.channel,
+        purpose: activeFlow.purpose,
+        code: value,
+        rememberMe: activeFlow.rememberMe,
+        ...(activeFlow.purpose === "password_reset" ? { newPassword } : {}),
+      });
+
+      if (activeFlow.purpose === "signup") {
+        if (!result.phone_verification_token || !activeFlow.signupDraft) {
+          throw new Error("Mobile verification completed, but the account details are missing. Please start again.");
+        }
+        const registration = await register(
+          activeFlow.signupDraft,
+          result.phone_verification_token,
+          activeFlow.rememberMe,
+        );
+        if (registration.token?.access_token) {
+          stopOtpListener();
+          clearAuthFlow();
+          return;
+        }
+        if (registration.email_verification_required) {
+          let verificationId = registration.email_verification_id ?? null;
+          let message = registration.message;
+          const resendAfter = registration.email_verification_resend_after ?? 60;
+          const deliveryStatus: AuthFlowState["deliveryStatus"] = verificationId ? "provider_accepted" : "not_sent";
+          const emailFlow: AuthFlowState = {
+            verificationId,
+            destination: activeFlow.signupDraft.email,
+            channel: "email",
+            purpose: "email_verification",
+            rememberMe: activeFlow.rememberMe,
+            resendAfter,
+            deliveryStatus,
+            message,
+          };
+          setAuthFlow(emailFlow);
+          setFlow(emailFlow);
+          setSeconds(resendAfter);
+          setCode("");
+          setError("");
+          return;
+        }
+        throw new Error("Your mobile number was verified, but the server did not create a session. Please sign in.");
+      }
+
+      if (activeFlow.purpose === "password_reset") {
+        stopOtpListener();
+        clearAuthFlow();
+        router.replace("/(auth)/credentials?method=email&flow=login&reset=success");
+        return;
+      }
+
+      if (!result.access_token) throw new Error("Verification succeeded without a session response. Please sign in again.");
+      await finishAuthentication(result as Parameters<typeof establishSession>[0], activeFlow.rememberMe);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "The verification code could not be accepted.";
+      setError(message);
+      lastAutoCode.current = null;
+    } finally {
+      setLoading(false);
+      busy.current = false;
+    }
+  };
+
+  useEffect(() => {
+    if (!otpCode || otpCode.length !== 6 || flow?.channel !== "sms") return;
+    setCode(otpCode);
+    if (lastAutoCode.current === otpCode) return;
+    lastAutoCode.current = otpCode;
+    void submitCode(otpCode);
+    // submitCode reads current form state and the current in-memory challenge.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otpCode, flow?.channel]);
+
+  const resend = async () => {
+    if (!flow || seconds > 0 || loading || resending) return;
+    try {
+      setResending(true);
+      setError("");
+      const appHash = await prepareOtpListener(flow.channel);
+      const requested = await requestOtp(flow.destination, flow.channel, flow.purpose, appHash ?? undefined);
+      if (requested.delivery_status !== "provider_accepted") {
+        throw new Error(requested.message || "The verification provider did not accept the request.");
+      }
+      const nextFlow = updateAuthFlow({
+        verificationId: requested.verification_id,
+        resendAfter: requested.resend_after,
+        deliveryStatus: requested.delivery_status,
+        message: requested.message,
+      });
+      if (!nextFlow) throw new Error("This verification session expired. Please start again.");
+      setFlow(nextFlow);
+      setCode("");
+      lastAutoCode.current = null;
+      setSeconds(requested.resend_after);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to resend the verification code.");
+      stopOtpListener();
+    } finally { setResending(false); }
+  };
+
+  const changePhone = () => {
+    const next = flow?.purpose === "signup" ? "signup" : "login";
+    stopOtpListener();
+    clearAuthFlow();
+    router.replace({ pathname: "/(auth)/credentials", params: { method: next === "signup" ? "email" : "mobile", flow: next } });
+  };
+
+  const footer = (
+    <View style={styles.footerRow}>
+      {flow?.channel === "sms" ? (
+        <AuthLink label="Change phone number" onPress={changePhone} disabled={loading || resending} />
+      ) : (
+        <AuthLink label="Back to sign in" onPress={() => { stopOtpListener(); clearAuthFlow(); router.replace("/(auth)/credentials?method=email&flow=login"); }} disabled={loading || resending} />
+      )}
+      <Pressable onPress={() => void resend()} disabled={seconds > 0 || loading || resending} hitSlop={8}>
+        <AppText variant="label" color={seconds > 0 || loading || resending ? colors.muted : colors.primary}>
+          {resending ? "SENDING…" : seconds > 0 ? `RESEND IN ${seconds}s` : "RESEND CODE"}
+        </AppText>
+      </Pressable>
+    </View>
+  );
+
+  if (!flow) return null;
+
+  const inputStatus: OTPStatus = loading ? "verifying" : error ? "error" : "idle";
+  const statusText = loading
+    ? "Verifying with ARTHIQ securely…"
+    : detected
+      ? "Code detected. Verifying securely…"
+      : detecting
+        ? "Detecting verification code..."
+        : flow.channel === "sms" && (otpListenerStatus === "unavailable" || otpListenerStatus === "denied")
+          ? "Automatic code detection is unavailable here. Enter the code below."
+          : "Enter the code below to continue.";
+
+  return (
+    <AuthShell title={title} subtitle={description} footer={footer}>
+      <View style={styles.statusRow}>
+        {detecting || loading ? (
+          <Animated.View style={[
+            styles.progressRing,
+            { borderColor: colors.borderStrong, borderTopColor: colors.primary },
+            { transform: [{ rotate: rotation.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] },
+          ]} />
+        ) : (
+          <View style={[styles.statusIcon, { backgroundColor: colors.primarySoft }]}>
+            <AppText variant="title" color={colors.primary}>{detected ? "✓" : "•"}</AppText>
+          </View>
+        )}
+        <AppText variant="body" color={colors.textSecondary} style={styles.statusText}>{statusText}</AppText>
+      </View>
+
+      <AppText variant="label" style={styles.codeLabel}>VERIFICATION CODE</AppText>
+      <View style={styles.codeField}>
+        {Platform.OS !== "android" && Platform.OS !== "ios" ? (
+          <TextInput
+            value={code}
+            onChangeText={(next) => {
+              const numeric = next.replace(/\D/g, "").slice(0, 6);
+              setCode(numeric);
+              if (error) setError("");
+              if (numeric.length === 6) void submitCode(numeric);
+            }}
+            accessibilityLabel="Six-digit verification code"
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            autoComplete={flow.channel === "sms" ? "sms-otp" : "one-time-code"}
+            maxLength={6}
+            autoFocus
+            style={[
+              styles.webCodeInput,
+              {
+                color: colors.text,
+                borderColor: error ? colors.danger : colors.borderStrong,
+                backgroundColor: colors.surface,
+              },
+            ]}
+          />
+        ) : (
+          <OTPField
+            length={6}
+            type="numeric"
+            value={code}
+            onChange={(next) => { setCode(next); if (error) setError(""); }}
+            onComplete={(next) => { void submitCode(next); }}
+            status={inputStatus}
+            autoFocus={Platform.OS === "ios" || Platform.OS === "android"}
+            clearOnError={false}
+            variant="box"
+            groups={[3, 3]}
+            cellStyle={({ isActive }) => ({
+              width: 43,
+              height: 54,
+              borderRadius: 12,
+              borderWidth: 1.5,
+              borderColor: isActive ? colors.primary : colors.borderStrong,
+              backgroundColor: colors.surface,
+            })}
+            textStyle={{ color: colors.text, fontSize: 21, fontWeight: "700" }}
+            textInputProps={{
+              accessibilityLabel: "Six-digit verification code",
+              keyboardType: "number-pad",
+              textContentType: "oneTimeCode",
+              autoComplete: flow.channel === "sms" ? "sms-otp" : "one-time-code",
+            }}
+          />
+        )}
+      </View>
+
+      {isReset ? (
+        <View style={styles.passwordFields}>
+          <AuthField label="New password" value={newPassword} onChangeText={setNewPassword} placeholder="At least 8 characters" secureTextEntry={!showNewPassword} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" endAdornment={(
+            <Pressable accessibilityRole="button" accessibilityLabel={showNewPassword ? "Hide password" : "Show password"} onPress={() => setShowNewPassword((value) => !value)} hitSlop={10} style={styles.passwordToggle}>
+              <MaterialCommunityIcons name={showNewPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.textSecondary} />
+            </Pressable>
+          )} />
+          <AuthField label="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Enter the new password again" secureTextEntry={!showConfirmPassword} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" endAdornment={(
+            <Pressable accessibilityRole="button" accessibilityLabel={showConfirmPassword ? "Hide confirmation" : "Show confirmation"} onPress={() => setShowConfirmPassword((value) => !value)} hitSlop={10} style={styles.passwordToggle}>
+              <MaterialCommunityIcons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.textSecondary} />
+            </Pressable>
+          )} />
+        </View>
+      ) : null}
+
+      {error ? (
+        <View style={[styles.errorBox, { backgroundColor: colors.dangerSoft }]}>
+          <AppText variant="body" color={colors.danger}>{error}</AppText>
+        </View>
+      ) : null}
+
+      {flow.deliveryStatus === "not_sent" && !error ? (
+        <View style={[styles.errorBox, { backgroundColor: colors.warningSoft }]}>
+          <AppText variant="body" color={colors.warning}>{flow.message || "No code was sent. You can request another code when the timer ends."}</AppText>
+        </View>
+      ) : null}
+
+      <AuthButton onPress={() => void submitCode()} loading={loading} disabled={code.length !== 6} style={styles.verifyButton}>
+        <AppText variant="title" color={colors.textOnPrimary}>{isReset ? "Verify and reset password" : "Verify code"}</AppText>
+      </AuthButton>
+    </AuthShell>
+  );
+}
+
+const styles = StyleSheet.create({
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 13, minHeight: 52, marginBottom: 27 },
+  progressRing: { width: 40, height: 40, borderRadius: 20, borderWidth: 3.5 },
+  statusIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  statusText: { flex: 1, lineHeight: 20 },
+  codeLabel: { fontSize: 12, letterSpacing: 1.1, fontWeight: "700", marginBottom: 11 },
+  codeField: { alignItems: "center", marginBottom: 20, minHeight: 58 },
+  webCodeInput: {
+    width: 244,
+    height: 54,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    fontSize: 21,
+    fontWeight: "700",
+    textAlign: "center",
+    letterSpacing: 12,
+  },
+  passwordFields: { marginTop: 10 },
+  passwordToggle: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
+  errorBox: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 8 },
+  verifyButton: { marginTop: 17 },
+  footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+});

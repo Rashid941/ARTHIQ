@@ -1,0 +1,376 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#0e1321;color:#dee2f6;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-fixed": "#e1e0ff", "on-surface": "#dee2f6", "primary-fixed-dim": "#c0c1ff", "on-surface-variant": "#c7c4d7", "on-secondary-fixed": "#000767", "on-background": "#dee2f6", "tertiary-fixed": "#c9e6ff", "error": "#ffb4ab", "surface-container": "#1a1f2e", "surface-bright": "#343948", "on-primary-container": "#0d0096", "surface-container-lowest": "#090e1c", "on-error-container": "#ffdad6", "inverse-on-surface": "#2b303f", "on-primary-fixed": "#07006c", "secondary-container": "#2f3aa3", "surface-tint": "#c0c1ff", "on-error": "#690005", "outline-variant": "#464554", "on-tertiary": "#00344d", "on-tertiary-fixed": "#001e2f", "surface-dim": "#0e1321", "on-primary-fixed-variant": "#2f2ebe", "inverse-surface": "#dee2f6", "on-tertiary-container": "#002d43", "tertiary-container": "#009ada", "on-secondary": "#131e8c", "surface-variant": "#303444", "on-primary": "#1000a9", "outline": "#908fa0", "primary-container": "#8083ff", "surface": "#0e1321", "inverse-primary": "#494bd6", "surface-container-low": "#161b2a", "surface-container-high": "#252a39", "tertiary-fixed-dim": "#89ceff", "surface-container-highest": "#303444", "tertiary": "#89ceff", "secondary-fixed-dim": "#bdc2ff", "on-tertiary-fixed-variant": "#004c6e", "primary": "#c0c1ff", "secondary": "#bdc2ff", "on-secondary-fixed-variant": "#2f3aa3", "background": "#0e1321", "on-secondary-container": "#a8afff", "error-container": "#93000a", "secondary-fixed": "#e0e0ff" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "space-sm": "0.5rem", "gutter": "0.75rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "margin": "1rem", "space-xl": "2rem", "margin-sm": "0.75rem", "gutter-sm": "0.5rem", "space-md": "1rem" }, fontFamily: { "headline-md": ["Space Grotesk"], "label-md": ["Inter"], "label-sm": ["Inter"], "headline-sm": ["Space Grotesk"], "title-md": ["Inter"], "display-lg": ["Space Grotesk"], "body-sm": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Space Grotesk"], "title-sm": ["Inter"], "body-md": ["Inter"], "label-lg": ["Inter"] }, fontSize: { "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-md": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.05em", "fontWeight": "500" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.35)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0 flex-1"><button class="flex flex-col text-left min-w-0 py-space-xs px-space-xs rounded-lg active:bg-surface-container-high transition-colors" type="button"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0 animate-pulse"></span><span class="font-title-sm text-title-sm text-on-surface truncate">ARTHIQ Demo Clothing Store</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant flex-shrink-0">expand_more</span></div><span class="font-label-sm text-label-sm text-on-surface-variant truncate">GSTIN: 27AABCU9603R1ZM</span></button></div><div class="flex items-center gap-space-xs flex-shrink-0"><button aria-label="Toggle Dark/Light Mode" class="h-11 px-space-sm flex items-center gap-space-xs rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" onclick="document.documentElement.classList.toggle('dark')" type="button"><span class="material-symbols-outlined text-[18px] text-primary">dark_mode</span><span class="font-label-sm text-label-sm hidden min-[380px]:inline text-on-surface">Dark</span></button><div class="relative flex items-center justify-center p-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAg9V5NQOB91OcvRq683b2gXk35q4-fXSLeS0q9k9srHffTWHdMuAPMDii7pCkPFjUJvp-sJzHDqy164RdOg1Vz75LKr6D4z37dZkrKdqGEKU3rJI2YojpJ53AQFGkcxNz4pAfoifNQsIWyam5eJXzThRIK6LOpFo-2Q67eM4xvZlC7oc7qFVibAR5C93_ZY5lCGcvVnqr2GeylOsH5uuLOrTHANxv9Rewt_SQbZMRN"><span class="absolute bottom-1 right-1 w-2.5 h-2.5 bg-primary rounded-full ring-2 ring-surface"></span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-margin py-space-sm space-y-space-md">
+<!-- Executive Header & Store Context -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider">Executive Cockpit</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Live Sync</span>
+</div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight truncate mt-0.5">
+        Welcome back, Rajesh
+      </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">ARTHIQ Demo Clothing Store (Illustrative Demo)</p>
+</div>
+<!-- Timeframe Pill Selector -->
+<div class="flex items-center bg-surface-container-high rounded-full p-0.5 shadow-sm">
+<button class="px-space-sm py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm shadow-sm transition-all" type="button">Today</button>
+<button class="px-space-sm py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" type="button">7D</button>
+<button class="px-space-sm py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" type="button">MTD</button>
+</div>
+</div><div class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-primary-container/10 border border-primary/20 text-on-surface-variant"><span class="material-symbols-outlined text-[16px] text-primary flex-shrink-0">info</span><span class="font-label-sm text-label-sm flex-1 leading-snug"><strong class="text-primary font-semibold uppercase tracking-wider">SAMPLE DEMO DATA:</strong> Illustrative figures for interface demonstration, not live database records.</span></div>
+<!-- Primary Metric: Today's Total Sales Bento Card -->
+<div class="bg-surface-container-high rounded-xl p-space-md shadow-md relative overflow-hidden">
+<div class="absolute -right-12 -top-12 w-36 h-36 bg-primary-container/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Today's Gross Sales</span>
+<span class="material-symbols-outlined text-[15px] text-tertiary cursor-pointer" title="Calculated from real-time POS logs">info</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-1">
+<span class="font-display-lg text-display-lg text-on-surface font-semibold tracking-tight">₹84,250</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-lg bg-surface-container-lowest text-emerald-400 font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[13px] mr-0.5">trending_up</span>+12.4%
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">vs yesterday (₹74,950 at this hour)</p>
+</div>
+<!-- Real SVG Micro Sparkline -->
+<div class="flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-1">Hourly Trend</span>
+<svg class="w-24 h-10 overflow-visible" fill="none" viewBox="0 0 96 40">
+<defs>
+<linearGradient id="salesGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#c0c1ff" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#c0c1ff" stop-opacity="0.0"></stop>
+</linearGradient>
+</defs>
+<path d="M 0 35 Q 12 28, 24 30 T 48 18 T 72 22 T 96 6 L 96 40 L 0 40 Z" fill="url(#salesGrad)"></path>
+<path d="M 0 35 Q 12 28, 24 30 T 48 18 T 72 22 T 96 6" fill="none" stroke="#c0c1ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+<circle class="animate-ping" cx="96" cy="6" fill="#c0c1ff" r="3" style="animation-duration: 2s; transform-origin: 96px 6px;"></circle>
+<circle cx="96" cy="6" fill="#8083ff" r="2.5"></circle>
+</svg>
+</div>
+</div>
+<!-- Secondary Micro Strip inside Gross Card -->
+<div class="grid grid-cols-2 gap-space-sm mt-space-md pt-space-sm bg-surface-container-lowest/60 p-space-sm rounded-lg">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Settled Invoices</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold mt-0.5">42 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">bills generated</span></span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Active Catalog</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold mt-0.5">1,280 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">active SKUs</span></span>
+</div>
+</div>
+</div>
+<!-- Dual Metric Grid: Collections Breakdown & Khata Outstanding -->
+<div class="grid grid-cols-1 gap-gutter">
+<!-- Collections Split Card -->
+<div class="bg-surface-container-high rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Amount Collected</span>
+<span class="font-title-md text-title-md font-semibold text-tertiary">₹68,500</span>
+</div>
+<!-- Segmented Visual Progress Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container-lowest flex overflow-hidden mt-space-sm">
+<div class="bg-tertiary rounded-l-full" style="width: 67.4%;" title="UPI: 67.4%"></div>
+<div class="bg-primary" style="width: 21.6%;" title="Cash: 21.6%"></div>
+<div class="bg-secondary-container rounded-r-full" style="width: 11.0%;" title="Card: 11.0%"></div>
+</div>
+<!-- Channels Detailed Breakdown -->
+<div class="grid grid-cols-3 gap-space-xs mt-space-sm pt-space-xs text-left">
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">UPI</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold mt-0.5">₹46,200</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">67%</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cash</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold mt-0.5">₹14,800</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">22%</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Card / POS</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold mt-0.5">₹7,500</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">11%</span>
+</div>
+</div>
+</div>
+<!-- Khata & Tax Compact Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter">
+<!-- Outstanding Dues / Khata -->
+<div class="bg-surface-container-high rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Khata Dues</span>
+<span class="px-1.5 py-0.5 rounded-lg bg-surface-container-lowest text-error font-label-sm text-label-sm font-semibold">
+              4 Accounts
+            </span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-semibold mt-1">₹15,750</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Pending merchant credits</p>
+</div>
+<button class="mt-space-md w-full h-10 px-space-sm rounded-lg bg-surface-container hover:bg-surface-bright active:scale-[0.98] transition-all flex items-center justify-center gap-space-xs text-primary font-label-lg text-label-lg" onclick="sendKhataReminders(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">outgoing_mail</span>
+<span id="khata-btn-text">Send WhatsApp Reminders</span>
+</button>
+</div>
+<!-- GST Liability -->
+<div class="bg-surface-container-high rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Today's GST Accrued</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">account_balance</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-semibold mt-1">₹12,638</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Auto-computed for monthly GSTR-1</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between bg-surface-container-lowest/70 px-space-sm py-1.5 rounded-lg">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CGST (9%)</span>
+<span class="font-label-lg text-label-lg text-on-surface">₹6,319</span>
+</div>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SGST (9%)</span>
+<span class="font-label-lg text-label-lg text-on-surface">₹6,319</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Operational Quick Action Palette -->
+<div class="flex flex-col space-y-space-xs pt-space-xs">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Speed Ops</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Terminal Mode</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- High Contrast Primary Quick Sale CTA -->
+<button class="col-span-2 h-12 px-space-md rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-lg shadow-primary-container/20 hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-between" type="button">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[24px]">flash_on</span>
+<span class="tracking-wide">Quick Sale / New POS Bill</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase bg-on-primary/15 px-2 py-0.5 rounded-full font-semibold">F2 Shortcut</span>
+</button>
+<!-- Add Stock-In Action -->
+<button class="h-11 px-space-sm rounded-lg bg-surface-container-high hover:bg-surface-bright active:scale-[0.98] transition-all flex items-center gap-space-sm text-on-surface font-title-sm text-title-sm" type="button">
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-tertiary">
+<span class="material-symbols-outlined text-[18px]">add_box</span>
+</div>
+<span class="truncate">Add Stock-In</span>
+</button>
+<!-- Process Return Action -->
+<button class="h-11 px-space-sm rounded-lg bg-surface-container-high hover:bg-surface-bright active:scale-[0.98] transition-all flex items-center gap-space-sm text-on-surface font-title-sm text-title-sm" type="button">
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-secondary-fixed-dim">
+<span class="material-symbols-outlined text-[18px]">sync_alt</span>
+</div>
+<span class="truncate">Process Return</span>
+</button>
+<!-- AI Price Check & Elasticity Button -->
+<button class="col-span-2 h-11 px-space-sm rounded-lg bg-surface-container-high hover:bg-surface-bright active:scale-[0.98] transition-all flex items-center justify-between text-on-surface font-title-sm text-title-sm" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-7 h-7 rounded-lg bg-primary-container/20 flex items-center justify-center flex-shrink-0 text-primary">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+</div>
+<span class="truncate">Price Check &amp; Margin Elasticity</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold px-2 py-0.5 rounded-full bg-primary/10">ARTHIQ AI</span>
+</button>
+</div>
+</div>
+<!-- Operational Attention: Low-stock Alerts Module -->
+<div class="bg-surface-container-high rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-error">warning</span>
+<span class="font-label-md text-label-md text-error uppercase tracking-wider font-semibold">Low Safety-Stock Warning</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-error-container/40 text-on-error-container font-label-sm text-label-sm font-semibold">
+        3 SKUs Critical
+      </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+      High-velocity grocery lines are projected to run out before today's evening peak rush (6:00 PM).
+    </p>
+<!-- Critical Items List -->
+<div class="space-y-space-xs pt-space-xs">
+<!-- Item 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between gap-space-sm">
+<div class="min-w-0 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">inventory_2</span>
+</div>
+<div class="truncate">
+<p class="font-title-sm text-title-sm text-on-surface font-medium truncate">Tata Salt 1kg</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Fast Mover • ₹28 MRP</p>
+</div>
+</div>
+<div class="text-right flex-shrink-0">
+<span class="font-label-lg text-label-lg text-error font-semibold">4 units</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Min: 25</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between gap-space-sm">
+<div class="min-w-0 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">liquor</span>
+</div>
+<div class="truncate">
+<p class="font-title-sm text-title-sm text-on-surface font-medium truncate">Fortune Kachi Ghani Mustard Oil 1L</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Daily Essential • ₹154 MRP</p>
+</div>
+</div>
+<div class="text-right flex-shrink-0">
+<span class="font-label-lg text-label-lg text-error font-semibold">2 units</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Min: 18</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between gap-space-sm">
+<div class="min-w-0 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">kitchen</span>
+</div>
+<div class="truncate">
+<p class="font-title-sm text-title-sm text-on-surface font-medium truncate">Amul Pasteurized Butter 500g</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Dairy Cold Chain • ₹275 MRP</p>
+</div>
+</div>
+<div class="text-right flex-shrink-0">
+<span class="font-label-lg text-label-lg text-error font-semibold">3 units</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Min: 15</span>
+</div>
+</div>
+</div>
+<!-- Restock Action -->
+<div class="pt-space-xs">
+<button class="w-full h-10 px-space-md rounded-lg bg-surface-container text-tertiary hover:bg-surface-bright active:scale-[0.98] transition-all font-label-lg text-label-lg flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">local_shipping</span>
+<span>Create Draft Purchase Order (3 Suppliers)</span>
+</button>
+</div>
+</div>
+<!-- Recent Transactions Log -->
+<div class="bg-surface-container-high rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Recent Store Transactions</span>
+<button class="font-label-sm text-label-sm text-primary hover:underline" type="button">View All (42)</button>
+</div>
+<div class="space-y-space-xs">
+<!-- Transaction 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-tertiary-fixed/15 text-tertiary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">INV-2024-0892</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label-sm text-[10px]">UPI</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block truncate">Completed 4 mins ago • Counter 1</span>
+</div>
+</div>
+<div class="text-right flex-shrink-0 pl-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">₹2,450</span>
+<span class="font-label-sm text-label-sm text-emerald-400 block font-medium">Settled</span>
+</div>
+</div>
+<!-- Transaction 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">INV-2024-0891</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label-sm text-[10px]">Cash</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block truncate">Completed 18 mins ago • Counter 2</span>
+</div>
+</div>
+<div class="text-right flex-shrink-0 pl-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">₹890</span>
+<span class="font-label-sm text-label-sm text-emerald-400 block font-medium">Settled</span>
+</div>
+</div>
+<!-- Transaction 3: Khata Credit -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-secondary-container text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">INV-2024-0890</span>
+<span class="px-1.5 py-0.2 rounded bg-error-container/40 text-on-error-container font-label-sm text-[10px]">Khata</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block truncate">Sharma Bros • Due in 7 days</span>
+</div>
+</div>
+<div class="text-right flex-shrink-0 pl-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">₹5,120</span>
+<span class="font-label-sm text-label-sm text-error block font-medium">Pending Dues</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro Interaction Toast Feedback Container -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2" id="toast-container">
+<div class="bg-surface-bright text-on-surface px-space-md py-space-sm rounded-full shadow-2xl flex items-center gap-space-xs font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-primary text-[18px]">mark_email_read</span>
+<span id="toast-text">Reminders queued on WhatsApp</span>
+</div>
+</div>
+</div>
+<script>
+  function sendKhataReminders(buttonEl) {
+    const originalContent = buttonEl.innerHTML;
+    buttonEl.disabled = true;
+    buttonEl.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span><span>Dispatching WhatsApp API...</span>';
+
+    setTimeout(() => {
+      buttonEl.innerHTML = '<span class="material-symbols-outlined text-[18px] text-emerald-400">check_circle</span><span class="text-emerald-400">4 Reminders Sent</span>';
+      
+      const toast = document.getElementById('toast-container');
+      if (toast) {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 3000);
+      }
+
+      setTimeout(() => {
+        buttonEl.disabled = false;
+        buttonEl.innerHTML = originalContent;
+      }, 5000);
+    }, 1200);
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/95 backdrop-blur-xl shadow-[0_-4px_16px_rgba(0,0,0,0.4)]" data-active-classes="text-primary font-semibold"><div class="h-16 px-gutter-sm flex items-center justify-around"><a aria-current="page" class="flex-1 flex flex-col items-center justify-center h-full min-h-[48px] py-space-xs active:scale-95 transition-transform text-primary font-semibold" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Dashboard</span></a><a class="flex-1 flex flex-col items-center justify-center h-full min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform relative" data-path="billing-pos" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">point_of_sale</span><span class="absolute -top-1.5 -right-2 px-1 py-0.2 bg-primary text-on-primary font-label-sm text-[9px] rounded-full leading-none font-bold">+</span></div><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Billing POS</span></a><a class="flex-1 flex flex-col items-center justify-center h-full min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform" data-path="inventory" href="#"><span class="material-symbols-outlined text-[22px]">inventory_2</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Inventory</span></a><a class="flex-1 flex flex-col items-center justify-center h-full min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform relative" data-path="ai-pricing" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[22px] text-tertiary-fixed">auto_awesome</span><span class="absolute -inset-1 rounded-full bg-primary/20 blur-sm pointer-events-none"></span></div><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">AI Pricing</span></a><a class="flex-1 flex flex-col items-center justify-center h-full min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform" data-path="settings-researcher" href="#"><span class="material-symbols-outlined text-[22px]">tune</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Researcher</span></a></div></nav>
+
+
+
+</body></html>

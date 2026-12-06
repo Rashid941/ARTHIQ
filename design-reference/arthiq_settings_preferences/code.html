@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-primary": "#494bd6", "on-secondary": "#131e8c", "on-surface": "#dee2f6", "surface-bright": "#343948", "secondary-container": "#2f3aa3", "on-tertiary": "#00344d", "surface-variant": "#303444", "surface-container-high": "#252a39", "outline": "#908fa0", "surface-container": "#1a1f2e", "surface-dim": "#0e1321", "on-primary": "#1000a9", "on-secondary-container": "#a8afff", "surface-container-lowest": "#090e1c", "error": "#ffb4ab", "primary-fixed-dim": "#c0c1ff", "primary-fixed": "#e1e0ff", "tertiary-fixed": "#c9e6ff", "secondary-fixed-dim": "#bdc2ff", "tertiary": "#89ceff", "on-primary-fixed": "#07006c", "on-background": "#dee2f6", "on-secondary-fixed": "#000767", "on-surface-variant": "#c7c4d7", "surface": "#0e1321", "on-tertiary-fixed": "#001e2f", "background": "#0e1321", "on-tertiary-container": "#002d43", "primary-container": "#8083ff", "tertiary-container": "#009ada", "surface-container-low": "#161b2a", "on-primary-container": "#0d0096", "surface-tint": "#c0c1ff", "on-error-container": "#ffdad6", "tertiary-fixed-dim": "#89ceff", "secondary": "#bdc2ff", "surface-container-highest": "#303444", "outline-variant": "#464554", "on-secondary-fixed-variant": "#2f3aa3", "primary": "#c0c1ff", "on-primary-fixed-variant": "#2f2ebe", "on-tertiary-fixed-variant": "#004c6e", "inverse-surface": "#dee2f6", "inverse-on-surface": "#2b303f", "secondary-fixed": "#e0e0ff", "error-container": "#93000a", "on-error": "#690005" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "space-xl": "2rem", "space-lg": "1.5rem", "gutter": "0.75rem", "space-md": "1rem", "margin": "1rem", "space-sm": "0.5rem", "gutter-sm": "0.5rem", "margin-sm": "0.75rem", "space-xs": "0.25rem" }, fontFamily: { "body-md": ["Inter"], "display-lg": ["Space Grotesk"], "headline-sm": ["Space Grotesk"], "label-sm": ["Inter"], "headline-lg": ["Space Grotesk"], "body-sm": ["Inter"], "label-lg": ["Inter"], "title-md": ["Inter"], "body-lg": ["Inter"], "title-sm": ["Inter"], "headline-md": ["Space Grotesk"], "label-md": ["Inter"] }, fontSize: { "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.05em", "fontWeight": "500" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400" }], "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-md": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.24)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Navigate back" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface hover:text-primary transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex flex-col ml-space-xs"><span class="font-headline-sm text-headline-sm font-semibold tracking-tight text-on-surface">Settings</span><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Preferences & Account Configuration</span></div></div><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-24 bg-surface"><div class="flex flex-col w-full pb-8 space-y-space-md">
+<!-- Profile & Enterprise Identity Card -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-space-md shadow-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative flex-shrink-0">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-headline-sm font-semibold tracking-tight shadow-sm">
+            RV
+          </div>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-tertiary-container rounded-full flex items-center justify-center ring-2 ring-surface-container-low">
+<span class="material-symbols-outlined text-[10px] text-on-tertiary-container font-bold" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Rajesh Verma</span>
+<span class="inline-flex items-center px-space-xs py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm tracking-wider uppercase font-semibold">
+              Verified Owner
+            </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Store Owner & Administrator</span>
+</div>
+</div>
+<button aria-label="Edit Profile" class="flex-shrink-0 min-w-[48px] min-h-[48px] w-12 h-12 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+</div>
+<!-- Micro Credentials Grid -->
+<div class="mt-space-md pt-space-sm flex flex-col gap-space-xs bg-surface-container-lowest/60 rounded-lg p-space-sm">
+<div class="flex items-center justify-between min-h-[36px]">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">storefront</span>
+<span class="font-body-sm text-body-sm">Business Entity</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface font-medium truncate max-w-[55%] text-right">ARTHIQ Demo Clothing Store</span>
+</div>
+<div class="flex items-center justify-between min-h-[36px]">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">verified</span>
+<span class="font-body-sm text-body-sm">GSTIN</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-lg text-label-lg tracking-wider font-mono text-tertiary">27AABCU9603R1ZM</span>
+<span class="material-symbols-outlined text-[14px] text-tertiary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="flex items-center justify-between min-h-[36px]">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">mail</span>
+<span class="font-body-sm text-body-sm">Email Address</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface truncate max-w-[55%] text-right">rajesh.verma@example.com</span>
+</div>
+<div class="flex items-center justify-between min-h-[36px]">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">call</span>
+<span class="font-body-sm text-body-sm">Mobile</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-mono">+91 98201 XXXXX</span>
+</div>
+<div class="flex items-center justify-between min-h-[36px]">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">category</span>
+<span class="font-body-sm text-body-sm">Classification</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-right">Apparel & FMCG (Sole Prop.)</span>
+</div>
+</div>
+<button class="mt-space-sm min-h-[48px] w-full flex items-center justify-center gap-space-xs rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-lg text-label-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+<span>Manage Enterprise Account</span>
+</button>
+</div>
+<!-- Language Preferences Section -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">translate</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Language Preferences</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Multi-Lingual POS</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+      Interface vernacular applies to receipts, inventory categorization, and vocal billing prompts.
+    </p>
+<!-- Language Selector Cards -->
+<div class="flex flex-col gap-space-xs pt-space-xs" id="lang-selector-group">
+<!-- English (Selected) -->
+<button class="lang-option w-full min-h-[52px] p-space-sm rounded-lg bg-primary/10 flex items-center justify-between text-left transition-all relative overflow-hidden" data-lang="en" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
+<span class="font-headline-sm text-headline-sm font-semibold">En</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm font-semibold text-primary">English</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">English • Standard Commerce Default</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs flex-shrink-0">
+<span class="px-space-xs py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold uppercase tracking-wider">
+            Active
+          </span>
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</button>
+<!-- Hinglish -->
+<button class="lang-option w-full min-h-[52px] p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left transition-all" data-lang="hi-en" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="font-headline-sm text-headline-sm font-semibold">Hg</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Hinglish</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Hinglish • Conversational Hindi + English</span>
+</div>
+</div>
+<div class="flex items-center flex-shrink-0">
+<span class="material-symbols-outlined text-outline text-[20px]">radio_button_unchecked</span>
+</div>
+</button>
+<!-- Hindi -->
+<button class="lang-option w-full min-h-[52px] p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left transition-all" data-lang="hi" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="font-headline-sm text-headline-sm font-semibold">हि</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">हिन्दी</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">हिन्दी • शुद्ध देवनागरी लिपि समर्थित</span>
+</div>
+</div>
+<div class="flex items-center flex-shrink-0">
+<span class="material-symbols-outlined text-outline text-[20px]">radio_button_unchecked</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Business Configuration & POS Hardware Preferences -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary text-[20px]">tune</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">POS & Business Rules</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider font-semibold">Automated</span>
+</div>
+<!-- Tax Model Selector -->
+<div class="flex flex-col space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold uppercase tracking-wider">Default GST Model</span>
+<span class="font-label-sm text-label-sm text-primary">Pre-configured</span>
+</div>
+<div class="grid grid-cols-3 gap-space-xs bg-surface-container-lowest p-1 rounded-lg">
+<button class="min-h-[44px] py-space-xs px-space-xs rounded bg-surface-container text-on-surface font-label-md text-label-md flex flex-col items-center justify-center transition-colors" type="button">
+<span>5% Slab</span>
+<span class="font-label-sm text-label-sm text-outline">Essential</span>
+</button>
+<button class="min-h-[44px] py-space-xs px-space-xs rounded bg-surface-container text-on-surface font-label-md text-label-md flex flex-col items-center justify-center transition-colors" type="button">
+<span>12% Slab</span>
+<span class="font-label-sm text-label-sm text-outline">Standard</span>
+</button>
+<button class="min-h-[44px] py-space-xs px-space-xs rounded bg-primary text-on-primary font-label-md text-label-md font-semibold flex flex-col items-center justify-center shadow-sm" type="button">
+<span>18% Slab</span>
+<span class="font-label-sm text-label-sm text-on-primary/80">Apparel Regular</span>
+</button>
+</div>
+</div>
+<!-- Invoice Prefix Configuration -->
+<div class="flex flex-col space-y-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold uppercase tracking-wider" for="invoice-prefix">Invoice Prefix & Sequence</label>
+<div class="flex items-center gap-space-xs">
+<div class="flex-1 min-h-[48px] px-space-md rounded bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono text-title-sm text-title-sm font-semibold text-primary">INV-2024-</span>
+<span class="font-mono text-body-md text-body-md text-on-surface">00842</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider font-semibold">Auto-Inc</span>
+</div>
+<button aria-label="Edit Sequence" class="min-w-[48px] min-h-[48px] w-12 h-12 rounded bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</div>
+<!-- Hardware Peripherals Module -->
+<div class="flex flex-col space-y-space-xs pt-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant font-semibold uppercase tracking-wider">Terminal Peripherals</span>
+<!-- Thermal Printer -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container min-h-[56px]">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded bg-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px] text-tertiary">print</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm font-medium text-on-surface truncate">Thermal POS Printer</span>
+<span class="font-body-sm text-body-sm text-tertiary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block"></span>
+              Connected (ESC/POS 80mm BT)
+            </span>
+</div>
+</div>
+<button aria-label="Printer Settings" class="min-w-[48px] min-h-[48px] flex items-center justify-center text-outline hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">settings_bluetooth</span>
+</button>
+</div>
+<!-- Barcode Scanner -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container min-h-[56px]">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded bg-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px] text-primary">barcode_scanner</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm font-medium text-on-surface truncate">Barcode Engine</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Camera + BT Laser Scanner</span>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm font-semibold uppercase tracking-wider mr-2">
+          Ready
+        </span>
+</div>
+</div>
+<!-- Toggle Controls -->
+<div class="flex flex-col space-y-space-xs pt-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant font-semibold uppercase tracking-wider">Automation Toggles</span>
+<!-- Daily WhatsApp/SMS Summary -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container min-h-[56px]">
+<div class="flex flex-col pr-space-xs min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">Daily Ledger Alerts</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">WhatsApp & SMS business closure digest</span>
+</div>
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full bg-primary transition-colors focus:outline-none" role="switch" type="button">
+<span class="translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-on-primary shadow-sm ring-0 transition duration-200 ease-in-out mt-1 ml-1"></span>
+</button>
+</div>
+<!-- Round-off Cash Transactions -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container min-h-[56px]">
+<div class="flex flex-col pr-space-xs min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">Cash Round-off</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Round POS totals to nearest Rupee (₹1.00)</span>
+</div>
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full bg-primary transition-colors focus:outline-none" role="switch" type="button">
+<span class="translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-on-primary shadow-sm ring-0 transition duration-200 ease-in-out mt-1 ml-1"></span>
+</button>
+</div>
+</div>
+</div>
+<!-- App Diagnostics & Brand Info -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface">ARTHIQ</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-semibold">Business, Made Intelligent.</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[24px]" style="font-variation-settings: 'FILL' 1;">insights</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs bg-surface-container-lowest/80 rounded-lg p-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-outline">Application Engine</span>
+<span class="font-label-md text-label-md font-mono text-on-surface">v2.4.1 (Build 420)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-outline">Framework runtime</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">React Native Expo</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-outline">Cloud Telemetry</span>
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm font-mono text-tertiary">Prod API • 24ms</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Help, Compliance & Statutory Support Links -->
+<div class="flex flex-col bg-surface-container-low rounded-xl overflow-hidden shadow-md">
+<div class="p-space-md pb-space-xs flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Help & Compliance</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Merchant Desk</span>
+</div>
+<div class="flex flex-col">
+<!-- FAQ -->
+<a class="flex items-center justify-between min-h-[52px] px-space-md py-space-sm hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">help_center</span>
+<span class="font-body-md text-body-md text-on-surface">Knowledge Base & FAQ</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">chevron_right</span>
+</a>
+<!-- WhatsApp / Phone Support -->
+<a class="flex items-center justify-between min-h-[52px] px-space-md py-space-sm hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-tertiary">support_agent</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Contact Merchant Support</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Instant WhatsApp & Priority Line</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">chevron_right</span>
+</a>
+<!-- GST Rule Guide -->
+<a class="flex items-center justify-between min-h-[52px] px-space-md py-space-sm hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-outline">policy</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Statutory & Compliance Guides</span>
+<span class="font-body-sm text-body-sm text-outline truncate">GST Rule 54(1A) & E-Invoice Formats</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">chevron_right</span>
+</a>
+<!-- Legal / TOS -->
+<a class="flex items-center justify-between min-h-[52px] px-space-md py-space-sm hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-outline">gavel</span>
+<span class="font-body-md text-body-md text-on-surface">Terms of Service & Privacy Policy</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- Session Controls & Danger Zone -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-sm">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Terminal Security</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Lock POS terminal or switch active store operator.</span>
+</div>
+<button class="min-h-[48px] w-full px-space-md rounded bg-error/15 hover:bg-error/25 text-error font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs transition-colors" id="logout-trigger" type="button">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span id="logout-text">Log Out of Store Terminal</span>
+</button>
+</div>
+</div>
+<script>
+  (function initSettingsInteractions() {
+    // Interactive Language Selection Switcher
+    const langCards = document.querySelectorAll('.lang-option');
+    langCards.forEach(card => {
+      card.addEventListener('click', () => {
+        langCards.forEach(c => {
+          c.classList.remove('bg-primary/10');
+          c.classList.add('bg-surface-container');
+          
+          const iconCircle = c.querySelector('.w-8.h-8');
+          if (iconCircle) {
+            iconCircle.className = 'w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center flex-shrink-0';
+          }
+          
+          const title = c.querySelector('.font-title-sm');
+          if (title) {
+            title.className = 'font-title-sm text-title-sm font-semibold text-on-surface';
+          }
+
+          const actionBox = c.querySelector('.flex.items-center.flex-shrink-0, .flex.items-center.gap-space-xs');
+          if (actionBox) {
+            actionBox.className = 'flex items-center flex-shrink-0';
+            actionBox.innerHTML = '<span class="material-symbols-outlined text-outline text-[20px]">radio_button_unchecked</span>';
+          }
+        });
+
+        // Activate selected item
+        card.classList.remove('bg-surface-container');
+        card.classList.add('bg-primary/10');
+
+        const activeCircle = card.querySelector('.w-8.h-8');
+        if (activeCircle) {
+          activeCircle.className = 'w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0';
+        }
+
+        const activeTitle = card.querySelector('.font-title-sm');
+        if (activeTitle) {
+          activeTitle.className = 'font-title-sm text-title-sm font-semibold text-primary';
+        }
+
+        const activeAction = card.querySelector('.flex.items-center.flex-shrink-0, .flex.items-center.gap-space-xs');
+        if (activeAction) {
+          activeAction.className = 'flex items-center gap-space-xs flex-shrink-0';
+          activeAction.innerHTML = '<span class="px-space-xs py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold uppercase tracking-wider">Active</span><span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: \'FILL\' 1;">check_circle</span>';
+        }
+      });
+    });
+
+    // Toggle switch handler
+    const toggles = document.querySelectorAll('.toggle-btn');
+    toggles.forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const isChecked = toggle.getAttribute('aria-checked') === 'true';
+        const nextState = !isChecked;
+        toggle.setAttribute('aria-checked', String(nextState));
+        const indicator = toggle.querySelector('span');
+        if (nextState) {
+          toggle.classList.remove('bg-surface-container-high');
+          toggle.classList.add('bg-primary');
+          indicator.classList.remove('translate-x-0');
+          indicator.classList.add('translate-x-5');
+        } else {
+          toggle.classList.remove('bg-primary');
+          toggle.classList.add('bg-surface-container-high');
+          indicator.classList.remove('translate-x-5');
+          indicator.classList.add('translate-x-0');
+        }
+      });
+    });
+
+    // Logout confirmation state toggle
+    const logoutBtn = document.getElementById('logout-trigger');
+    const logoutText = document.getElementById('logout-text');
+    let confirmPhase = false;
+
+    if (logoutBtn && logoutText) {
+      logoutBtn.addEventListener('click', () => {
+        if (!confirmPhase) {
+          confirmPhase = true;
+          logoutText.textContent = 'Tap Again to Confirm Sign Out';
+          logoutBtn.classList.remove('bg-error/15', 'text-error');
+          logoutBtn.classList.add('bg-error', 'text-on-error');
+          setTimeout(() => {
+            confirmPhase = false;
+            logoutText.textContent = 'Log Out of Store Terminal';
+            logoutBtn.classList.remove('bg-error', 'text-on-error');
+            logoutBtn.classList.add('bg-error/15', 'text-error');
+          }, 3500);
+        } else {
+          logoutText.textContent = 'Terminating POS Session...';
+        }
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-1px_12px_rgba(0,0,0,0.32)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] px-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Dashboard</span></a><a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] px-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="billing-pos" href="#"><span class="material-symbols-outlined text-[20px]">point_of_sale</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Billing POS</span></a><a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] px-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Inventory</span></a><a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] px-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="ai-pricing" href="#"><span class="material-symbols-outlined text-[20px]">auto_graph</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">AI Pricing</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] px-space-xs transition-colors text-primary font-semibold" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Settings</span></a></div></nav></body></html>
