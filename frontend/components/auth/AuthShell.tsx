@@ -39,6 +39,7 @@ export function AuthShell({
   backLabel,
   onBack,
   footerTagline,
+  showCopyright = true,
 }: {
   children: React.ReactNode;
   title: string;
@@ -49,6 +50,7 @@ export function AuthShell({
   backLabel?: string;
   onBack?: () => void;
   footerTagline?: boolean;
+  showCopyright?: boolean;
 }) {
   const { colors, isDark, toggleTheme } = useAuthTheme();
   const { width } = useWindowDimensions();
@@ -166,7 +168,7 @@ export function AuthShell({
                 {footer ? <View style={styles.footer}>{footer}</View> : null}
               </View>
 
-              {!footerTagline ? (
+              {!footerTagline && showCopyright ? (
                 <AuthText variant="caption" color={colors.muted} style={styles.copyright}>
                   ARTHIQ © {new Date().getFullYear()}.
                 </AuthText>

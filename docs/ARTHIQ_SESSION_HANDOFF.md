@@ -1,8 +1,8 @@
-# ARTHIQ Session Handoff — 2026-12-06
+# ARTHIQ Session Handoff — 2026-12-07
 
 ## Status
 
-Authentication milestone is **not complete**. Today's work is paused; tomorrow's scope is limited to the remaining authentication UI items below and final verification. Do not start pricing or unrelated feature work.
+The Mobile Login and Email Login footers and OTP preview controls are implemented. The authentication milestone is **not complete** until the physical Samsung Galaxy F15 5G screen is inspected. Do not start pricing or unrelated feature work.
 
 ## Completed today
 
@@ -12,6 +12,9 @@ Authentication milestone is **not complete**. Today's work is paused; tomorrow's
 - Kept registration fields, authentication behavior, navigation, APIs, and backend unchanged.
 - Used an intercepted mock OTP request for browser verification. No SMS or email was sent and no OTP was marked verified.
 - Earlier Welcome restoration and Twilio Verify work were also present in the worktree when this handoff was saved; they were not replaced by this typography pass.
+- Restored the Stitch Mobile Login and Email Login footers, including method-switch links. Switching methods clears only the in-memory OTP flow and does not submit credentials.
+- Added development-only OTP state controls for Detecting, Error, Expired, and Verified. The standalone preview route (`/verify?preview=1`) has no editable code, disables Verify and Resend, and never invokes authentication APIs. The Verified preview explicitly says authentication is incomplete.
+- Added `scripts/start-arthiq-dev.ps1` to check/start only missing local services, restore missing ADB reverse mappings, launch the installed Android package, and open the Web preview without storing credentials.
 
 ### Files changed in today's typography pass
 
@@ -34,33 +37,36 @@ Authentication milestone is **not complete**. Today's work is paused; tomorrow's
 - `git diff --check` — passed.
 - No backend tests were run for this visual-only pass.
 
-### End-of-day Git checkpoint validation
+### December 7 validation
 
 - `Set-Location C:\ARTHIQ\backend; .\venv\Scripts\python.exe -m unittest tests.test_auth_sessions_and_otp` — passed, 18 tests.
 - `Set-Location C:\ARTHIQ\frontend; npx tsc --noEmit` — passed.
 - `Set-Location C:\ARTHIQ\frontend; npm test -- --runInBand` — passed, 10 suites / 68 tests.
 - `git diff --check` — passed.
+- The startup script parsed and ran twice with `-NoBrowser -NoAndroidLaunch`; the second run reported existing healthy services and existing mappings instead of starting duplicates.
+- FastAPI `/api/health` returned `status=running`, `database=connected`; Metro `/status` and PortWatch `/` returned HTTP 200.
+- Browser verification used **393 × 851 CSS px**, **DPR 2.75**, mobile and touch emulation (5 touch points). Welcome, Mobile Login, and Email Login were inspected in Light and Dark. Footer method switches worked without sending credentials.
+- OTP preview controls were exercised in all four states in Light and Dark. Verify and Resend stayed disabled on the preview route; no OTP/verification request was observed. No SMS or email was sent.
 
 ## Remaining authentication UI issues
 
-1. **Mobile Login footer:** add `ARTHIQ © 2026` and **Use email instead**.
-2. **Email Login footer:** add `ARTHIQ © 2026` and **Use mobile instead**.
-3. **OTP Verification:** restore the intended **Detecting, Error, Expired, and Verified preview states**. Keep previews visual-only; never grant a session or imply real verification without a successful backend response.
+1. **Physical Android verification:** launch the installed ARTHIQ app and inspect its rendered authentication screens in Light and Dark. Confirm visual parity and keyboard/safe-area behavior before declaring the milestone complete.
+2. **Desktop arrangement:** the browser page is running in responsive emulation, but positioning it on the right beside VS Code/terminal was not verified.
 
 ## Physical Android verification
 
-Visual verification on the physical Samsung Galaxy F15 5G is **pending**. The `SM-E156B` scrcpy window was present, but screenshot capture returned no image. Do not claim Android parity until current Light and Dark device screens can be inspected.
+ADB identifies the connected Samsung as `SM_E156B`; package `com.arthiq.app` is installed and marked debuggable. Current reverse mappings are `tcp:8000 tcp:8000`, `tcp:8081 tcp:8081`, and the pre-existing `tcp:8765 tcp:61059`. The physical app was not launched or visually inspected during this continuation; do not claim Android parity until current Light and Dark device screens can be inspected.
 
 ## Provider and safety status
 
-- No credentials or secret values are recorded here.
-- No live SMS or email was sent. The existing provider setup status and required variable names remain documented in `docs/AUTH_PROVIDER_SETUP.md`; live delivery is not verified by the mock browser test.
-- At the time this handoff was saved, the local changes were unstaged and uncommitted. On resumption, inspect `git status --short`, preserve any current local edits, and do not rewrite history or stage unrelated files.
-- FastAPI, Expo/Metro, PortWatch, and Stitch MCP were not stopped or restarted today.
+- No credentials or secret values are recorded here. The three Twilio Verify configuration variables were present in local settings; remote account/service accessibility was not tested.
+- No live SMS or email was sent. Live delivery remains unverified; see `docs/AUTH_PROVIDER_SETUP.md`.
+- The December 7 changes are a separate reviewable auth checkpoint. Preserve unrelated edits and never stage `.env` files.
+- FastAPI on port 8000, Expo Web/Metro on 8081, and PortWatch on 18765 were healthy at handoff time. Stitch MCP was not restarted or altered.
 
 ## Safe resume instructions
 
-Start tomorrow by reading this handoff and checking `git status --short`. Preserve the existing worktree. Check service liveness before starting anything; do not create duplicate instances.
+Start by reading this handoff and checking `git status --short`. Preserve the existing worktree. Run `.\scripts\start-arthiq-dev.ps1` to check services, start missing ones, restore only missing 8000/8081 reverse mappings, launch the installed Android package, and open the Web preview. The script does not change Stitch MCP or embed credentials. Set the browser to the mobile responsive target before visual checks.
 
 Expected local endpoints from the project configuration:
 
@@ -69,16 +75,8 @@ Expected local endpoints from the project configuration:
 - PortWatch: `http://127.0.0.1:18765/` (loopback only).
 - Stitch project: `https://stitch.google.com/projects/434273370686578695`.
 
-The browser tabs for the Web preview, PortWatch, and Stitch project were present at handoff time. Service health was not re-probed for this checkpoint. If a service is confirmed absent, use the existing project commands only:
+The running endpoints at handoff were FastAPI `http://127.0.0.1:8000/api/health`, Expo preview `http://localhost:8081/login`, and PortWatch `http://127.0.0.1:18765/`. Never remove all reverse mappings, stop existing processes, reinstall the app, or restart a healthy service.
 
-- FastAPI: from `C:\ARTHIQ\backend`, run `.\venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`.
-- Expo Web: from `C:\ARTHIQ\frontend`, run `npm run web`.
-- PortWatch: from `C:\ARTHIQ\development-watch`, run `..\backend\venv\Scripts\python.exe server.py`.
+## Next exact task
 
-Before using the Samsung device, inspect `adb devices` and `adb reverse --list`. Restore only a confirmed-missing mapping that the connected USB workflow requires (ports 8000 and, if needed, 8081). Do not use `adb reverse --remove-all`, stop existing processes, reinstall the app, or restart a healthy service. Launch the already-installed app only if it is not already open.
-
-No `scripts/start-arthiq-dev.ps1` exists in the current checkout; do not assume one is available. The project startup guidance is in the root `README.md` and `development-watch/README.md`.
-
-## Tomorrow's exact task
-
-Fix only the three remaining authentication UI issues above. Then recheck all five screens in Light and Dark at **393 × 851**, verify the OTP preview states remain non-authenticating, and complete physical Samsung visual verification if screen capture is available. Preserve existing authentication/API semantics and do not send real messages.
+Use the connected Samsung device to complete physical Light/Dark visual verification at the auth screens, including keyboard and safe-area behavior. Preserve existing authentication/API semantics and do not send real messages.

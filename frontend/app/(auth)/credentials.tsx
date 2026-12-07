@@ -94,6 +94,7 @@ export default function CredentialsScreen() {
   const flow = params.flow === "signup" ? "signup" : "login";
   const isSignup = flow === "signup";
   const isMobileLogin = method === "mobile" && !isSignup;
+  const isMethodLogin = !isSignup;
   const { colors } = useAuthTheme();
   const { login, prepareOtpListener, stopOtpListener } = useAuth();
 
@@ -262,18 +263,36 @@ export default function CredentialsScreen() {
   };
 
   const footer = (
-    <View style={styles.footerRow}>
-      <View style={styles.footerRight}>
-        <AuthText variant="bodySmall" color={colors.textSecondary}>{isSignup ? "Already have an account?" : "Need a business account?"}</AuthText>
+    isMethodLogin ? (
+      <View style={[styles.methodFooter, { borderTopColor: colors.border }]}>
+        <AuthText variant="caption" color={colors.muted}>ARTHIQ © 2026.</AuthText>
         <AuthLink
-          label={isSignup ? "Sign in" : "Create one"}
+          label={isMobileLogin ? "Use email instead" : "Use mobile instead"}
           onPress={() => {
             setError("");
-            router.replace({ pathname: "/(auth)/credentials", params: { method: "email", flow: isSignup ? "login" : "signup" } });
+            stopOtpListener();
+            clearAuthFlow();
+            router.replace({
+              pathname: "/(auth)/credentials",
+              params: { method: isMobileLogin ? "email" : "mobile", flow: "login" },
+            });
           }}
         />
       </View>
-    </View>
+    ) : (
+      <View style={styles.footerRow}>
+        <View style={styles.footerRight}>
+          <AuthText variant="bodySmall" color={colors.textSecondary}>Already have an account?</AuthText>
+          <AuthLink
+            label="Sign in"
+            onPress={() => {
+              setError("");
+              router.replace({ pathname: "/(auth)/credentials", params: { method: "email", flow: "login" } });
+            }}
+          />
+        </View>
+      </View>
+    )
   );
 
   return (
@@ -283,6 +302,7 @@ export default function CredentialsScreen() {
       titleSize={isSignup ? "medium" : "large"}
       subtitleVariant={isSignup ? "bodySmall" : "body"}
       footer={footer}
+      showCopyright={!isMethodLogin}
       backLabel="Back to welcome"
       onBack={() => { stopOtpListener(); clearAuthFlow(); router.replace("/(auth)/login"); }}
     >
@@ -387,4 +407,13 @@ const styles = StyleSheet.create({
   buttonLabel: { fontFamily: "Inter_600SemiBold", fontWeight: "600", textAlign: "center" },
   footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 10 },
   footerRight: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, flexWrap: "wrap" },
+  methodFooter: {
+    minHeight: 44,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 10,
+  },
 });
