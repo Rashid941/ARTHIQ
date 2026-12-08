@@ -16,7 +16,15 @@ import { AuthButton, AuthField } from "../../components/auth/AuthPrimitives";
 import { AuthText } from "../../components/auth/AuthText";
 import { useAuthTheme } from "../../components/auth/AuthTheme";
 import { useAuth } from "../../contexts/AuthContext";
-import { clearAuthFlow, getAuthFlow, setAuthFlow, updateAuthFlow, AuthFlowState } from "../../services/authFlow";
+import {
+  clearAuthFlow,
+  formatOtpCountdown,
+  getAuthFlow,
+  resendSecondsRemaining,
+  setAuthFlow,
+  updateAuthFlow,
+  AuthFlowState,
+} from "../../services/authFlow";
 import { requestOtp, verifyOtp } from "../../services/auth";
 
 function NativeOtpField(props: OTPFieldProps) {
@@ -41,7 +49,7 @@ const previewFlow: AuthFlowState = {
   channel: "sms",
   purpose: "login",
   rememberMe: false,
-  resendAfter: 0,
+  resendAfter: 60,
   deliveryStatus: "not_sent",
   message: "Preview only — no code was sent or accepted.",
 };
@@ -59,18 +67,25 @@ export default function VerifyScreen() {
     otpCode,
     otpListenerStatus,
   } = useAuth();
-  const [flow, setFlow] = useState<AuthFlowState | null>(() => previewOnly ? previewFlow : getAuthFlow());
+  const [flow, setFlow] = useState<AuthFlowState | null>(() => previewOnly
+    ? {
+      ...previewFlow,
+      resendAvailableAt: Date.now() + previewFlow.resendAfter * 1000,
+    }
+    : getAuthFlow());
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState("");
-  const [seconds, setSeconds] = useState(() => getAuthFlow()?.resendAfter ?? 0);
+  const [clock, setClock] = useState(() => Date.now());
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [previewState, setPreviewState] = useState<OtpPreviewState | null>(() => previewOnly ? "detecting" : null);
+  const [previewControlsExpanded, setPreviewControlsExpanded] = useState(false);
   const busy = useRef(false);
+  const resendBusy = useRef(false);
   const lastAutoCode = useRef<string | null>(null);
   const rotation = useRef(new Animated.Value(0)).current;
 
@@ -79,15 +94,11 @@ export default function VerifyScreen() {
     router.replace("/(auth)/credentials?method=email&flow=login");
   }, [flow, previewOnly, router]);
 
-  useEffect(() => {
-    if (!flow || seconds <= 0) return;
-    const timer = setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
-    return () => clearInterval(timer);
-  }, [flow, seconds > 0]);
-
   const isReset = flow?.purpose === "password_reset";
   const detecting = flow?.channel === "sms" && otpListenerStatus === "listening";
   const detected = !previewOnly && flow?.channel === "sms" && otpListenerStatus === "received" && !!otpCode;
+  const seconds = flow ? resendSecondsRemaining(flow, clock) : 0;
+  const showSpinner = loading || (previewState ? previewState === "detecting" : detecting);
   const title = isReset ? "Reset your password." : flow?.channel === "sms" ? "Verify your mobile number." : "Verify your email address.";
   const maskedPhone = flow?.channel === "sms"
     ? previewOnly
@@ -101,7 +112,13 @@ export default function VerifyScreen() {
     : `Enter the 6-digit code sent to ${maskedPhone ?? "your mobile number"}.`;
 
   useEffect(() => {
-    if (!detecting && !loading) {
+    if (!flow || seconds <= 0) return;
+    const timer = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [flow?.resendAvailableAt, seconds > 0]);
+
+  useEffect(() => {
+    if (!showSpinner) {
       rotation.stopAnimation();
       rotation.setValue(0);
       return;
@@ -113,7 +130,7 @@ export default function VerifyScreen() {
     }));
     spin.start();
     return () => spin.stop();
-  }, [detecting, loading, rotation]);
+  }, [showSpinner, rotation]);
 
   const finishAuthentication = async (tokens: Parameters<typeof establishSession>[0], rememberMe: boolean) => {
     stopOtpListener();
@@ -122,6 +139,7 @@ export default function VerifyScreen() {
   };
 
   const submitCode = async (candidate = code) => {
+    if (previewOnly) return;
     const activeFlow = flow;
     const value = candidate.replace(/\D/g, "").slice(0, 6);
     if (!activeFlow || value.length !== 6 || busy.current) return;
@@ -179,9 +197,9 @@ export default function VerifyScreen() {
             deliveryStatus,
             message,
           };
-          setAuthFlow(emailFlow);
-          setFlow(emailFlow);
-          setSeconds(resendAfter);
+          const nextEmailFlow = setAuthFlow(emailFlow);
+          setFlow(nextEmailFlow);
+          setClock(Date.now());
           setCode("");
           setError("");
           return;
@@ -220,8 +238,9 @@ export default function VerifyScreen() {
   }, [otpCode, flow?.channel, previewOnly]);
 
   const resend = async () => {
-    if (previewOnly) return;
+    if (previewOnly || resendBusy.current) return;
     if (!flow || seconds > 0 || loading || resending) return;
+    resendBusy.current = true;
     try {
       setResending(true);
       setError("");
@@ -240,11 +259,14 @@ export default function VerifyScreen() {
       setFlow(nextFlow);
       setCode("");
       lastAutoCode.current = null;
-      setSeconds(requested.resend_after);
+      setClock(Date.now());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to resend the verification code.");
       stopOtpListener();
-    } finally { setResending(false); }
+    } finally {
+      resendBusy.current = false;
+      setResending(false);
+    }
   };
 
   const changePhone = () => {
@@ -262,9 +284,21 @@ export default function VerifyScreen() {
 
   const footer = (
     <View style={styles.footerRow}>
-      <Pressable onPress={() => void resend()} disabled={previewOnly || seconds > 0 || loading || resending} hitSlop={8}>
-        <AuthText variant="label" color={previewOnly || seconds > 0 || loading || resending ? colors.muted : colors.primary}>
-          {resending ? "SENDING…" : seconds > 0 ? `RESEND IN ${seconds}s` : "RESEND CODE"}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void resend()}
+        disabled={previewOnly || seconds > 0 || loading || resending}
+        hitSlop={8}
+      >
+        <AuthText
+          variant="label"
+          color={previewOnly || seconds > 0 || loading || resending ? colors.muted : colors.primary}
+        >
+          {resending
+            ? "Sending..."
+            : seconds > 0
+              ? `Resend code in ${formatOtpCountdown(seconds)}`
+              : "Resend verification code"}
         </AuthText>
       </Pressable>
     </View>
@@ -290,7 +324,6 @@ export default function VerifyScreen() {
     : previewState === "verified"
       ? colors.success
       : colors.textSecondary;
-  const showSpinner = loading || (previewState ? previewState === "detecting" : detecting);
 
   return (
     <AuthShell
@@ -302,8 +335,13 @@ export default function VerifyScreen() {
       backLabel={flow.channel === "sms" ? "Change phone number" : "Back to sign in"}
       onBack={flow.channel === "sms" ? changePhone : backToSignIn}
       footerTagline
+      compact={isReset}
     >
-      <View style={[styles.statusRow, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border }]}>
+      <View style={[
+        styles.statusRow,
+        isReset && styles.compactStatusRow,
+        { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+      ]}>
         {showSpinner ? (
           <Animated.View style={[
             styles.progressRing,
@@ -325,8 +363,16 @@ export default function VerifyScreen() {
         <AuthText variant="label" color={statusColor} style={styles.statusText}>{statusText}</AuthText>
       </View>
 
-      <AuthText variant="label" style={styles.codeLabel}>VERIFICATION CODE</AuthText>
-      <View style={styles.codeField}>
+      <AuthText
+        variant="label"
+        style={StyleSheet.flatten([
+          styles.codeLabel,
+          isReset ? styles.compactCodeLabel : undefined,
+        ]) ?? styles.codeLabel}
+      >
+        VERIFICATION CODE
+      </AuthText>
+      <View style={[styles.codeField, isReset && styles.compactCodeField]}>
         {previewOnly ? (
           <View style={styles.previewCodeRow} accessibilityLabel="Preview only; code entry disabled">
             {Array.from({ length: 6 }, (_, index) => (
@@ -417,58 +463,73 @@ export default function VerifyScreen() {
         )}
       </View>
 
-      {__DEV__ ? (
+      {previewOnly ? (
         <View style={[styles.previewPanel, { borderTopColor: colors.border }]}>
-          <AuthText variant="caption" color={colors.muted} style={styles.previewTitle}>
-            Preview verification states
-          </AuthText>
-          <View style={styles.previewControls}>
-            {(["detecting", "error", "expired", "verified"] as const).map((state) => {
-              const selected = previewState === state;
-              const tone = state === "verified"
-                ? colors.success
-                : state === "error" || state === "expired"
-                  ? colors.danger
-                  : colors.textSecondary;
-              const label = state === "verified" ? "Verified" : state === "detecting" ? "Detecting" : state === "expired" ? "Expired" : "Error";
-              return (
-                <Pressable
-                  key={state}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Preview ${state} verification state`}
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    setPreviewState(state);
-                    setError("");
-                  }}
-                  style={[
-                    styles.previewButton,
-                    { backgroundColor: colors.surfaceSecondary, borderColor: selected ? tone : colors.border },
-                  ]}
-                >
-                  <AuthText variant="caption" color={tone} style={styles.previewButtonLabel}>
-                    {label}
-                  </AuthText>
-                </Pressable>
-              );
-            })}
-          </View>
-          {previewOnly ? (
-            <AuthText variant="caption" color={colors.warning} style={styles.previewWarning}>
-              Preview only — verification and sign-in are disabled.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Toggle development verification preview states"
+            accessibilityState={{ expanded: previewControlsExpanded }}
+            onPress={() => setPreviewControlsExpanded((expanded) => !expanded)}
+            style={styles.previewToggle}
+          >
+            <AuthText variant="caption" color={colors.muted}>
+              Development preview states
             </AuthText>
+            <MaterialCommunityIcons
+              name={previewControlsExpanded ? "chevron-up" : "chevron-down"}
+              size={18}
+              color={colors.muted}
+            />
+          </Pressable>
+          {previewControlsExpanded ? (
+            <View style={styles.previewExpanded}>
+              <View style={styles.previewControls}>
+                {(["detecting", "error", "expired", "verified"] as const).map((state) => {
+                  const selected = previewState === state;
+                  const tone = state === "verified"
+                    ? colors.success
+                    : state === "error" || state === "expired"
+                      ? colors.danger
+                      : colors.textSecondary;
+                  const label = state === "verified" ? "Verified" : state === "detecting" ? "Detecting" : state === "expired" ? "Expired" : "Error";
+                  return (
+                    <Pressable
+                      key={state}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Preview ${state} verification state`}
+                      accessibilityState={{ selected }}
+                      onPress={() => {
+                        setPreviewState(state);
+                        setError("");
+                      }}
+                      style={[
+                        styles.previewButton,
+                        { backgroundColor: colors.surfaceSecondary, borderColor: selected ? tone : colors.border },
+                      ]}
+                    >
+                      <AuthText variant="caption" color={tone} style={styles.previewButtonLabel}>
+                        {label}
+                      </AuthText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <AuthText variant="caption" color={colors.warning} style={styles.previewWarning}>
+                Preview only — verification and sign-in are disabled.
+              </AuthText>
+            </View>
           ) : null}
         </View>
       ) : null}
 
       {isReset ? (
-        <View style={styles.passwordFields}>
-          <AuthField label="New password" value={newPassword} onChangeText={setNewPassword} placeholder="At least 8 characters" secureTextEntry={!showNewPassword} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" endAdornment={(
+        <View style={[styles.passwordFields, styles.compactPasswordFields]}>
+          <AuthField fieldStyle={styles.compactPasswordField} label="New password" value={newPassword} onChangeText={setNewPassword} placeholder="At least 8 characters" secureTextEntry={!showNewPassword} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" endAdornment={(
             <Pressable accessibilityRole="button" accessibilityLabel={showNewPassword ? "Hide password" : "Show password"} onPress={() => setShowNewPassword((value) => !value)} hitSlop={10} style={styles.passwordToggle}>
               <MaterialCommunityIcons name={showNewPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.textSecondary} />
             </Pressable>
           )} />
-          <AuthField label="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Enter the new password again" secureTextEntry={!showConfirmPassword} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" endAdornment={(
+          <AuthField fieldStyle={styles.compactPasswordField} label="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Enter the new password again" secureTextEntry={!showConfirmPassword} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" endAdornment={(
             <Pressable accessibilityRole="button" accessibilityLabel={showConfirmPassword ? "Hide confirmation" : "Show confirmation"} onPress={() => setShowConfirmPassword((value) => !value)} hitSlop={10} style={styles.passwordToggle}>
               <MaterialCommunityIcons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.textSecondary} />
             </Pressable>
@@ -492,7 +553,7 @@ export default function VerifyScreen() {
         onPress={() => void submitCode()}
         loading={loading}
         disabled={previewOnly || code.length !== 6}
-        style={[styles.verifyButton, previewOnly && styles.disabledVerifyButton]}
+        style={[styles.verifyButton, isReset && styles.compactVerifyButton, previewOnly && styles.disabledVerifyButton]}
       >
         <AuthText variant="body" color={colors.textOnPrimary} style={styles.buttonLabel}>
           {isReset ? "Verify and reset password" : "Verify code"}
@@ -504,15 +565,19 @@ export default function VerifyScreen() {
 
 const styles = StyleSheet.create({
   statusRow: { flexDirection: "row", alignItems: "center", gap: 13, minHeight: 52, marginBottom: 20, borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 8 },
+  compactStatusRow: { minHeight: 48, marginBottom: 12, paddingVertical: 6 },
   progressRing: { width: 40, height: 40, borderRadius: 20, borderWidth: 3.5 },
   statusIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   statusText: { flex: 1 },
   codeLabel: { fontFamily: "Inter_600SemiBold", fontSize: 12, lineHeight: 18, letterSpacing: 0.6, fontWeight: "600", marginBottom: 11 },
+  compactCodeLabel: { marginBottom: 8 },
   codeField: { alignItems: "center", marginBottom: 20, minHeight: 58 },
+  compactCodeField: { marginBottom: 12 },
   previewCodeRow: { flexDirection: "row", justifyContent: "center", gap: 6 },
   previewCodeCell: { width: 34, height: 48, borderRadius: 9, borderWidth: 1.5 },
   previewPanel: { paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, gap: 8 },
-  previewTitle: { textAlign: "center" },
+  previewToggle: { minHeight: 36, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
+  previewExpanded: { gap: 8 },
   previewControls: { flexDirection: "row", justifyContent: "center", flexWrap: "wrap", gap: 6 },
   previewButton: { minHeight: 36, paddingHorizontal: 9, justifyContent: "center", borderWidth: 1, borderRadius: 9 },
   previewButtonLabel: { fontWeight: "500" },
@@ -531,9 +596,12 @@ const styles = StyleSheet.create({
     letterSpacing: 12,
   },
   passwordFields: { marginTop: 10 },
+  compactPasswordFields: { marginTop: 6 },
+  compactPasswordField: { marginBottom: 8 },
   passwordToggle: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
   errorBox: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 8 },
-  verifyButton: { marginTop: 17 },
+  verifyButton: { marginTop: 12 },
+  compactVerifyButton: { marginTop: 8 },
   buttonLabel: { fontFamily: "Inter_600SemiBold", fontWeight: "600", textAlign: "center" },
   footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
 });

@@ -11,9 +11,11 @@ import {
 } from "react-native";
 import { AuthText } from "./AuthText";
 import { useAuthTheme } from "./AuthTheme";
+import { useAuthInputScroll } from "./AuthShell";
 
 export function AuthField({ label, style, onFocus, onBlur, hideLabel = false, endAdornment, containerStyle, fieldStyle, ...props }: TextInputProps & { label: string; hideLabel?: boolean; endAdornment?: React.ReactNode; containerStyle?: StyleProp<ViewStyle>; fieldStyle?: StyleProp<ViewStyle> }) {
   const { colors } = useAuthTheme();
+  const scrollToFocusedInput = useAuthInputScroll();
   const [focused, setFocused] = useState(false);
   return (
     <View style={[styles.fieldWrap, fieldStyle]}>
@@ -21,7 +23,11 @@ export function AuthField({ label, style, onFocus, onBlur, hideLabel = false, en
       <View style={[styles.inputWrapper, containerStyle]}>
         <TextInput
           {...props}
-          onFocus={(event) => { setFocused(true); onFocus?.(event); }}
+          onFocus={(event) => {
+            setFocused(true);
+            scrollToFocusedInput?.(event.nativeEvent.target);
+            onFocus?.(event);
+          }}
           onBlur={(event) => { setFocused(false); onBlur?.(event); }}
           accessibilityLabel={label}
           autoCorrect={false}

@@ -303,6 +303,7 @@ export default function CredentialsScreen() {
       subtitleVariant={isSignup ? "bodySmall" : "body"}
       footer={footer}
       showCopyright={!isMethodLogin}
+      footerAtBottom={isMethodLogin}
       backLabel="Back to welcome"
       onBack={() => { stopOtpListener(); clearAuthFlow(); router.replace("/(auth)/login"); }}
     >
@@ -396,7 +397,7 @@ const styles = StyleSheet.create({
   countryTitle: { marginBottom: 12 },
   countryOption: { minHeight: 50, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   countryOptionText: { flex: 1 },
-  loginControls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: -5 },
+  loginControls: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", marginTop: -5 },
   passwordToggle: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
   errorBox: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 8 },
   successBox: { borderRadius: 12, padding: 14, marginBottom: 16 },

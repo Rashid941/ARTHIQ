@@ -8,6 +8,7 @@ export type AuthFlowState = {
   purpose: OtpPurpose;
   rememberMe: boolean;
   resendAfter: number;
+  resendAvailableAt?: number;
   deliveryStatus: "provider_accepted" | "not_sent";
   message: string;
   signupDraft?: RegisterPayload;
@@ -15,8 +16,12 @@ export type AuthFlowState = {
 
 let currentFlow: AuthFlowState | null = null;
 
-export function setAuthFlow(flow: AuthFlowState): void {
-  currentFlow = flow;
+export function setAuthFlow(flow: AuthFlowState): AuthFlowState {
+  currentFlow = {
+    ...flow,
+    resendAvailableAt: flow.resendAvailableAt ?? Date.now() + Math.max(0, flow.resendAfter) * 1000,
+  };
+  return currentFlow;
 }
 
 export function getAuthFlow(): AuthFlowState | null {
@@ -26,7 +31,22 @@ export function getAuthFlow(): AuthFlowState | null {
 export function updateAuthFlow(update: Partial<AuthFlowState>): AuthFlowState | null {
   if (!currentFlow) return null;
   currentFlow = { ...currentFlow, ...update };
+  if (update.resendAfter !== undefined && update.resendAvailableAt === undefined) {
+    currentFlow.resendAvailableAt = Date.now() + Math.max(0, update.resendAfter) * 1000;
+  }
   return currentFlow;
+}
+
+export function resendSecondsRemaining(flow: AuthFlowState, now = Date.now()): number {
+  const availableAt = flow.resendAvailableAt ?? now + Math.max(0, flow.resendAfter) * 1000;
+  return Math.max(0, Math.ceil((availableAt - now) / 1000));
+}
+
+export function formatOtpCountdown(seconds: number): string {
+  const remaining = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(remaining / 60);
+  const wholeSeconds = remaining % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(wholeSeconds).padStart(2, "0")}`;
 }
 
 export function clearAuthFlow(): void {

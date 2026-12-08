@@ -277,6 +277,42 @@ class OtpServiceTests(unittest.TestCase):
 
         self.assertEqual(verified["provider"], "local")
 
+    def test_email_otp_rejects_wrong_code_and_rate_limits_resend(self):
+        delivered = []
+        with patch.object(otp_service.settings, "JWT_SECRET_KEY", "unit-test-secret-value-at-least-32-chars"), \
+             patch.object(otp_service.settings, "AUTH_OTP_RESEND_SECONDS", 60), \
+             patch.object(otp_service, "email_provider_configured", return_value=True), \
+             patch.object(otp_service, "_send_email", side_effect=lambda *_args: delivered.append(_args[2])) as send_email:
+            response = otp_service.request_otp(
+                self.database,
+                destination="owner@example.com",
+                channel="email",
+                purpose="password_reset",
+            )
+            actual_code = re.search(r"code is (\d{6})", delivered[0]).group(1)
+            wrong_code = "000000" if actual_code != "000000" else "000001"
+
+            with self.assertRaisesRegex(ValueError, "invalid or expired"):
+                otp_service.verify_otp(
+                    self.database,
+                    verification_id=response["verification_id"],
+                    destination="owner@example.com",
+                    purpose="password_reset",
+                    code=wrong_code,
+                )
+
+            with self.assertRaises(otp_service.OtpRateLimited):
+                otp_service.request_otp(
+                    self.database,
+                    destination="owner@example.com",
+                    channel="email",
+                    purpose="password_reset",
+                )
+
+        self.assertEqual(self.database.auth_otp_challenges.documents[0]["attempts"], 1)
+        self.assertEqual(len(self.database.auth_otp_challenges.documents), 1)
+        send_email.assert_called_once()
+
     def test_missing_sms_provider_fails_closed_without_creating_challenge(self):
         with patch.object(otp_service.settings, "JWT_SECRET_KEY", "unit-test-secret-value-at-least-32-chars"), \
              patch.object(otp_service, "sms_provider_configured", return_value=False):
@@ -317,10 +353,11 @@ class OtpServiceTests(unittest.TestCase):
     def test_expired_challenge_is_rejected(self):
         now = datetime.now(timezone.utc)
         challenge_id = "expired-verification-challenge"
+        destination = "owner@example.com"
         self.database.auth_otp_challenges.documents.append({
             "_id": challenge_id,
-            "destination_key": otp_service._destination_digest("+919876543210"),
-            "purpose": "login",
+            "destination_key": otp_service._destination_digest(destination),
+            "purpose": "password_reset",
             "expires_at": now - timedelta(seconds=1),
             "consumed_at": None,
             "delivery_status": "provider_accepted",
@@ -332,8 +369,8 @@ class OtpServiceTests(unittest.TestCase):
             otp_service.verify_otp(
                 self.database,
                 verification_id=challenge_id,
-                destination="+919876543210",
-                purpose="login",
+                destination=destination,
+                purpose="password_reset",
                 code="123456",
             )
 

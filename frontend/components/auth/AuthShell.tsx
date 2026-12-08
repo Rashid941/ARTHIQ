@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthTheme } from "./AuthTheme";
@@ -16,6 +17,11 @@ import { AuthText } from "./AuthText";
 import { BrandHeader } from "./BrandHeader";
 
 const BRAND_NAVY = "#0D1322";
+const AuthInputScrollContext = React.createContext<((target: number) => void) | null>(null);
+
+export function useAuthInputScroll() {
+  return React.useContext(AuthInputScrollContext);
+}
 
 function BrandFact({ icon, title, description }: { icon: string; title: string; description: string }) {
   return (
@@ -40,6 +46,8 @@ export function AuthShell({
   onBack,
   footerTagline,
   showCopyright = true,
+  footerAtBottom = false,
+  compact = false,
 }: {
   children: React.ReactNode;
   title: string;
@@ -51,19 +59,35 @@ export function AuthShell({
   onBack?: () => void;
   footerTagline?: boolean;
   showCopyright?: boolean;
+  footerAtBottom?: boolean;
+  compact?: boolean;
 }) {
   const { colors, isDark, toggleTheme } = useAuthTheme();
   const { width } = useWindowDimensions();
   const desktop = Platform.OS === "web" && width >= 1024;
+  const compactMobile = compact && !desktop;
   const canvas = colors.background;
+  const scrollRef = React.useRef<ScrollViewInstance | null>(null);
+  const scrollToFocusedInput = React.useCallback((target: number) => {
+    if (Platform.OS !== "android") return;
+    setTimeout(() => {
+      scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(target, 32, true);
+    }, 350);
+  }, []);
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: canvas }]}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView
-          contentContainerStyle={[styles.page, desktop && styles.desktopPage]}
-          keyboardShouldPersistTaps="handled"
-        >
+    <AuthInputScrollContext.Provider value={scrollToFocusedInput}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: canvas }]}>
+        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+          <ScrollView
+            ref={scrollRef}
+            contentContainerStyle={[
+              styles.page,
+              compactMobile && styles.compactPage,
+              desktop && styles.desktopPage,
+            ]}
+            keyboardShouldPersistTaps="handled"
+          >
           <View
             style={[
               styles.shell,
@@ -100,8 +124,8 @@ export function AuthShell({
               </View>
             ) : null}
 
-            <View style={[styles.main, desktop && styles.desktopMain]}>
-              <View style={styles.header}>
+            <View style={[styles.main, desktop && styles.desktopMain, footerAtBottom && styles.footerStack]}>
+              <View style={[styles.header, compactMobile && styles.compactHeader]}>
                 {desktop ? (
                   <View style={styles.desktopHeaderLeft}>
                     {onBack ? (
@@ -144,9 +168,13 @@ export function AuthShell({
                 </Pressable>
               </View>
 
-              <View style={[styles.content, desktop && styles.desktopContent]}>
+              <View style={[
+                styles.content,
+                desktop && styles.desktopContent,
+                compactMobile && styles.compactContent,
+              ]}>
                 <BrandHeader />
-                <View style={styles.heading}>
+                <View style={[styles.heading, compactMobile && styles.compactHeading]}>
                   <AuthText
                     variant={titleSize === "medium" ? "title" : "display"}
                     style={StyleSheet.flatten([
@@ -165,16 +193,25 @@ export function AuthShell({
                   </AuthText>
                 </View>
                 {children}
-                {footer ? <View style={styles.footer}>{footer}</View> : null}
+                {footer && !footerAtBottom ? (
+                  <View style={[styles.footer, compactMobile && styles.compactFooter]}>{footer}</View>
+                ) : null}
               </View>
 
+              {footer && footerAtBottom ? (
+                <View style={[styles.footer, compactMobile && styles.compactFooter]}>{footer}</View>
+              ) : null}
               {!footerTagline && showCopyright ? (
                 <AuthText variant="caption" color={colors.muted} style={styles.copyright}>
                   ARTHIQ © {new Date().getFullYear()}.
                 </AuthText>
               ) : null}
               {footerTagline ? (
-                <View style={[styles.welcomeFooter, { borderTopColor: colors.border }]}>
+                <View style={[
+                  styles.welcomeFooter,
+                  compactMobile && styles.compactWelcomeFooter,
+                  { borderTopColor: colors.border },
+                ]}>
                   <AuthText variant="caption" color={colors.muted}>
                     ARTHIQ © {new Date().getFullYear()}.
                   </AuthText>
@@ -185,9 +222,10 @@ export function AuthShell({
               ) : null}
             </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </AuthInputScrollContext.Provider>
   );
 }
 
@@ -195,6 +233,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   safe: { flex: 1 },
   page: { flexGrow: 1, paddingHorizontal: 22, paddingVertical: 18 },
+  compactPage: { paddingVertical: 8 },
   desktopPage: { justifyContent: "center", paddingHorizontal: 28, paddingVertical: 28, minHeight: "100%" },
   shell: { flexGrow: 1, width: "100%", maxWidth: 480, alignSelf: "center" },
   desktopShell: {
@@ -231,19 +270,24 @@ const styles = StyleSheet.create({
   factTitle: { fontWeight: "600" },
   factDescription: { lineHeight: 18 },
   main: { flexGrow: 1, paddingHorizontal: 0, paddingTop: 2 },
+  footerStack: { flexDirection: "column" },
   desktopMain: { flex: 7, paddingHorizontal: 48, paddingTop: 32, paddingBottom: 20, justifyContent: "space-between" },
   header: { minHeight: 60, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+  compactHeader: { minHeight: 48, marginBottom: 8 },
   headerSpacer: { flex: 1 },
   desktopHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 14 },
   backButton: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   workspaceLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
   themeButton: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   content: { width: "100%", maxWidth: 480, alignSelf: "center", flexGrow: 1, justifyContent: "center", paddingTop: 18, paddingBottom: 14 },
+  compactContent: { justifyContent: "flex-start", paddingTop: 4, paddingBottom: 4 },
   desktopContent: { maxWidth: 520, paddingTop: 10, paddingBottom: 18 },
   heading: { gap: 8, marginBottom: 24 },
+  compactHeading: { marginBottom: 12 },
   centeredText: { textAlign: "center" },
   mediumScreenTitle: { fontSize: 28, lineHeight: 35 },
   footer: { marginTop: 22 },
+  compactFooter: { marginTop: 10 },
   copyright: { textAlign: "center", paddingTop: 18, paddingBottom: 4 },
   welcomeFooter: {
     flexDirection: "row",
@@ -253,4 +297,5 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     borderTopWidth: 1,
   },
+  compactWelcomeFooter: { marginTop: 8, paddingTop: 8 },
 });
