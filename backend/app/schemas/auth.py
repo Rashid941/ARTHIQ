@@ -2,7 +2,9 @@
 import re
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, TypeAdapter, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, TypeAdapter, field_validator, model_validator
+
+from app.core.phone_numbers import normalize_e164_phone
 
 
 EMAIL_ADAPTER = TypeAdapter(EmailStr)
@@ -73,6 +75,31 @@ class OtpVerifyRequest(BaseModel):
         if self.purpose == "password_reset" and not self.new_password:
             raise ValueError("Choose a new password to reset your account.")
         return self
+
+
+class PhoneLinkRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    phone: str = Field(min_length=7, max_length=64)
+    app_hash: str | None = Field(default=None, pattern=r"^[A-Za-z0-9+/]{11}$")
+
+    @field_validator("phone")
+    @classmethod
+    def normalize_phone(cls, value: str) -> str:
+        return normalize_e164_phone(value)
+
+
+class PhoneLinkVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    verification_id: str = Field(min_length=20, max_length=100)
+    phone: str = Field(min_length=7, max_length=64)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")
+
+    @field_validator("phone")
+    @classmethod
+    def normalize_phone(cls, value: str) -> str:
+        return normalize_e164_phone(value)
 
 
 class RefreshTokenRequest(BaseModel):

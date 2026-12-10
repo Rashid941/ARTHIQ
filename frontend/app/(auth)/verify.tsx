@@ -5,7 +5,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -20,6 +19,7 @@ import {
   clearAuthFlow,
   formatOtpCountdown,
   getAuthFlow,
+  getOtpFlowDeliveryStatus,
   resendSecondsRemaining,
   setAuthFlow,
   updateAuthFlow,
@@ -27,8 +27,7 @@ import {
 } from "../../services/authFlow";
 import { requestOtp, verifyOtp } from "../../services/auth";
 
-function NativeOtpField(props: OTPFieldProps) {
-  if (Platform.OS === "web") return null;
+function OtpField(props: OTPFieldProps) {
   const OTPField = (require("react-native-otpkit") as typeof import("react-native-otpkit")).OTPField;
   return <OTPField {...props} />;
 }
@@ -210,7 +209,15 @@ export default function VerifyScreen() {
       if (activeFlow.purpose === "password_reset") {
         stopOtpListener();
         clearAuthFlow();
-        router.replace("/(auth)/credentials?method=email&flow=login&reset=success");
+        router.replace({
+          pathname: "/(auth)/credentials",
+          params: {
+            method: "email",
+            flow: "login",
+            reset: "success",
+            email: activeFlow.destination,
+          },
+        });
         return;
       }
 
@@ -246,13 +253,14 @@ export default function VerifyScreen() {
       setError("");
       const appHash = await prepareOtpListener(flow.channel);
       const requested = await requestOtp(flow.destination, flow.channel, flow.purpose, appHash ?? undefined);
-      if (requested.delivery_status !== "provider_accepted") {
+      const deliveryStatus = getOtpFlowDeliveryStatus(flow.purpose, requested.delivery_status);
+      if (!deliveryStatus || deliveryStatus === "not_sent") {
         throw new Error(requested.message || "The verification provider did not accept the request.");
       }
       const nextFlow = updateAuthFlow({
         verificationId: requested.verification_id,
         resendAfter: requested.resend_after,
-        deliveryStatus: requested.delivery_status,
+        deliveryStatus,
         message: requested.message,
       });
       if (!nextFlow) throw new Error("This verification session expired. Please start again.");
@@ -392,43 +400,19 @@ export default function VerifyScreen() {
               />
             ))}
           </View>
-        ) : Platform.OS !== "android" && Platform.OS !== "ios" ? (
-          <TextInput
-            value={code}
-            onChangeText={(next) => {
-              const numeric = next.replace(/\D/g, "").slice(0, 6);
-              setCode(numeric);
-              if (error) setError("");
-              if (numeric.length === 6) void submitCode(numeric);
-            }}
-            accessibilityLabel="Six-digit verification code"
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete={flow.channel === "sms" ? "sms-otp" : "one-time-code"}
-            maxLength={6}
-            autoFocus
-            style={[
-              styles.webCodeInput,
-              {
-                color: colors.text,
-                borderColor: error || previewError
-                  ? colors.danger
-                  : previewState === "verified"
-                    ? colors.success
-                    : colors.borderStrong,
-                backgroundColor: colors.surface,
-              },
-            ]}
-          />
         ) : (
-          <NativeOtpField
+          <OtpField
             length={6}
             type="numeric"
             value={code}
             onChange={(next) => { setCode(next); if (error) setError(""); }}
-            onComplete={(next) => { void submitCode(next); }}
+            onComplete={(next) => {
+              if (flow.purpose !== "password_reset") void submitCode(next);
+            }}
             status={inputStatus}
-            autoFocus={Platform.OS === "ios" || Platform.OS === "android"}
+            autoFocus
+            accessibilityLabel="Six-digit verification code"
+            testID="auth-otp"
             clearOnError={false}
             variant="box"
             groups={[3, 3]}
@@ -583,18 +567,6 @@ const styles = StyleSheet.create({
   previewButtonLabel: { fontWeight: "500" },
   previewWarning: { textAlign: "center" },
   disabledVerifyButton: { opacity: 0.45 },
-  webCodeInput: {
-    width: 244,
-    height: 54,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: "600",
-    textAlign: "center",
-    letterSpacing: 12,
-  },
   passwordFields: { marginTop: 10 },
   compactPasswordFields: { marginTop: 6 },
   compactPasswordField: { marginBottom: 8 },

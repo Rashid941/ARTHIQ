@@ -33,6 +33,14 @@ INDEX_DEFINITIONS = {
         ([ ("expires_at", ASCENDING) ], {"expireAfterSeconds": 86400, "name": "auth_otp_expiry_ttl"}),
     ],
 
+    "auth_otp_rate_limit_slots": [
+        (
+            [("namespace", ASCENDING), ("slot_index", ASCENDING), ("expires_at", ASCENDING)],
+            {"name": "auth_otp_rate_limit_slots_by_namespace"},
+        ),
+        ([("expires_at", ASCENDING)], {"expireAfterSeconds": 0, "name": "auth_otp_rate_limit_slot_ttl"}),
+    ],
+
     "phone_verification_proofs": [
         ([ ("token_hash", ASCENDING) ], {"unique": True, "name": "uniq_phone_verification_proof"}),
         ([ ("expires_at", ASCENDING) ], {"expireAfterSeconds": 86400, "name": "phone_verification_proof_ttl"}),

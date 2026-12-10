@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import smtplib
 import ssl
@@ -10,6 +11,9 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
+
+from pymongo import ASCENDING, ReturnDocument
+from pymongo.errors import DuplicateKeyError
 
 from app.core.config import (
     email_provider_configured,
@@ -23,15 +27,62 @@ class OtpProviderNotConfigured(RuntimeError):
 
 
 class OtpDeliveryFailed(RuntimeError):
-    pass
+    def __init__(
+        self,
+        message: str,
+        *,
+        provider_http_status: int | None = None,
+        provider_error_code: int | None = None,
+    ):
+        super().__init__(message)
+        self.provider_http_status = provider_http_status
+        self.provider_error_code = provider_error_code
 
 
 class OtpRateLimited(RuntimeError):
-    pass
+    def __init__(
+        self,
+        message: str,
+        *,
+        provider_http_status: int | None = None,
+        provider_error_code: int | None = None,
+    ):
+        super().__init__(message)
+        self.provider_http_status = provider_http_status
+        self.provider_error_code = provider_error_code
 
 
 class _TwilioVerifyRejected(RuntimeError):
-    pass
+    def __init__(self, http_status: int, error_code: int | None = None):
+        super().__init__("The SMS verification provider rejected the request.")
+        self.http_status = http_status
+        self.error_code = error_code
+
+
+def _twilio_error_code(error: urllib.error.HTTPError) -> int | None:
+    try:
+        response = json.loads(error.read().decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(response, dict):
+        return None
+    value = response.get("code")
+    if type(value) is int and 0 <= value <= 999999:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,6}", value):
+        return int(value)
+    return None
+
+
+def _provider_error_fields(error: Exception) -> dict[str, int]:
+    fields: dict[str, int] = {}
+    http_status = getattr(error, "provider_http_status", None)
+    error_code = getattr(error, "provider_error_code", None)
+    if isinstance(http_status, int):
+        fields["provider_http_status"] = http_status
+    if isinstance(error_code, int):
+        fields["provider_error_code"] = error_code
+    return fields
 
 
 def _destination_digest(destination: str) -> str:
@@ -40,6 +91,89 @@ def _destination_digest(destination: str) -> str:
         ("auth-destination:" + destination.strip().lower()).encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
+
+
+def _rate_limit_namespace(scope: str, key: str) -> str:
+    return _destination_digest(f"auth-otp-rate-limit:{scope}:{key}")
+
+
+def _reserve_rate_limit_slot(
+    database,
+    *,
+    namespace: str,
+    limit: int,
+    now: datetime,
+    expires_at: datetime,
+    request_id: str,
+) -> str | None:
+    if limit <= 0:
+        return None
+
+    collection = database.auth_otp_rate_limit_slots
+    overflow_slots = collection.count_documents({
+        "namespace": namespace,
+        "slot_index": {"$gte": limit},
+        "expires_at": {"$gt": now},
+    })
+    available_slots = limit - overflow_slots
+    if available_slots <= 0:
+        return None
+
+    slot_ids = [f"{namespace}:{index}" for index in range(available_slots)]
+    query = {"_id": {"$in": slot_ids}, "expires_at": {"$lte": now}}
+    update = {"$set": {"expires_at": expires_at, "reservation_id": request_id}}
+    reservation = collection.find_one_and_update(
+        query,
+        update,
+        sort=[("expires_at", ASCENDING), ("slot_index", ASCENDING)],
+        return_document=ReturnDocument.AFTER,
+    )
+    if reservation:
+        return reservation["_id"]
+
+    existing_slots = collection.count_documents({"_id": {"$in": slot_ids}})
+    if existing_slots < limit:
+        for slot_id in slot_ids:
+            try:
+                collection.update_one(
+                    {"_id": slot_id},
+                    {
+                        "$setOnInsert": {
+                            "expires_at": now,
+                            "namespace": namespace,
+                            "slot_index": int(slot_id.rsplit(":", 1)[1]),
+                        },
+                    },
+                    upsert=True,
+                )
+            except DuplicateKeyError:
+                pass
+        reservation = collection.find_one_and_update(
+            query,
+            update,
+            sort=[("expires_at", ASCENDING), ("slot_index", ASCENDING)],
+            return_document=ReturnDocument.AFTER,
+        )
+        if reservation:
+            return reservation["_id"]
+    return None
+
+
+def _release_rate_limit_slots(
+    database,
+    slot_ids: list[str],
+    *,
+    request_id: str,
+    now: datetime,
+) -> None:
+    for slot_id in slot_ids:
+        database.auth_otp_rate_limit_slots.update_one(
+            {"_id": slot_id, "reservation_id": request_id},
+            {
+                "$set": {"expires_at": now},
+                "$unset": {"reservation_id": ""},
+            },
+        )
 
 
 def _code_digest(challenge_id: str, code: str) -> str:
@@ -84,25 +218,40 @@ def _twilio_verify_request(resource: str, payload: dict[str, str]) -> dict:
                 raise OtpDeliveryFailed("The SMS verification provider returned an invalid response.")
             return result
     except urllib.error.HTTPError as error:
+        provider_error_code = _twilio_error_code(error)
         if error.code == 429:
-            raise OtpRateLimited("Too many verification attempts. Try again later.") from error
+            raise OtpRateLimited(
+                "Too many verification attempts. Try again later.",
+                provider_http_status=error.code,
+                provider_error_code=provider_error_code,
+            ) from error
         if error.code in (400, 404, 410):
-            raise _TwilioVerifyRejected() from error
-        raise OtpDeliveryFailed("The SMS verification provider could not process the request.") from error
+            raise _TwilioVerifyRejected(error.code, provider_error_code) from error
+        raise OtpDeliveryFailed(
+            "The SMS verification provider could not process the request.",
+            provider_http_status=error.code,
+            provider_error_code=provider_error_code,
+        ) from error
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
         raise OtpDeliveryFailed("The SMS verification provider could not be reached.") from error
 
 
-def _start_twilio_verification(destination: str, app_hash: str | None) -> None:
+def _start_twilio_verification(destination: str, app_hash: str | None) -> str | None:
     payload = {"To": destination, "Channel": "sms"}
     if app_hash:
         payload["AppHash"] = app_hash
     try:
         result = _twilio_verify_request("Verifications", payload)
     except _TwilioVerifyRejected as error:
-        raise OtpDeliveryFailed("The SMS verification provider rejected the request.") from error
+        raise OtpDeliveryFailed(
+            "The SMS verification provider rejected the request.",
+            provider_http_status=error.http_status,
+            provider_error_code=error.error_code,
+        ) from error
     if result.get("status") != "pending":
         raise OtpDeliveryFailed("The SMS verification provider did not accept the request.")
+    sid = result.get("sid")
+    return sid if isinstance(sid, str) and re.fullmatch(r"VE[0-9a-fA-F]{32}", sid) else None
 
 
 def _check_twilio_verification(destination: str, code: str) -> bool:
@@ -158,31 +307,13 @@ def request_otp(
     purpose: str,
     source_ip: str | None = None,
     app_hash: str | None = None,
+    account_id: str | None = None,
     deliver: bool = True,
 ) -> dict:
     now = datetime.now(timezone.utc)
     destination = destination.strip().lower() if channel == "email" else destination.strip()
-    destination_key = _destination_digest(destination)
-    source_key = _destination_digest(source_ip) if source_ip else None
-    day_ago = now - timedelta(hours=24)
-    if database.auth_otp_challenges.count_documents({
-        "destination_key": destination_key,
-        "created_at": {"$gte": day_ago},
-    }) >= settings.AUTH_OTP_MAX_PER_DESTINATION_DAY:
-        raise OtpRateLimited("Too many verification attempts. Try again later.")
-    if source_key and database.auth_otp_challenges.count_documents({
-        "source_key": source_key,
-        "created_at": {"$gte": day_ago},
-    }) >= settings.AUTH_OTP_MAX_PER_IP_DAY:
-        raise OtpRateLimited("Too many verification attempts from this network. Try again later.")
-    recent = database.auth_otp_challenges.find_one({
-        "destination_key": destination_key,
-        "purpose": purpose,
-        "created_at": {"$gte": now - timedelta(seconds=settings.AUTH_OTP_RESEND_SECONDS)},
-    })
-    if recent:
-        raise OtpRateLimited("Please wait before requesting another code.")
-
+    if purpose == "phone_link" and (channel != "sms" or not account_id):
+        raise ValueError("Phone linking requires an SMS challenge bound to an account.")
     if channel == "sms" and not sms_provider_configured():
         raise OtpProviderNotConfigured(
             "SMS verification is unavailable because the Twilio SMS provider is not configured."
@@ -192,8 +323,32 @@ def request_otp(
             "Email verification is unavailable because SMTP email delivery is not configured."
         )
 
+    destination_key = _destination_digest(destination)
+    source_key = _destination_digest(source_ip) if source_ip else None
+    day_ago = now - timedelta(hours=24)
+    legacy_destination_count = database.auth_otp_challenges.count_documents({
+        "destination_key": destination_key,
+        "created_at": {"$gte": day_ago},
+        "rate_limit_version": {"$exists": False},
+    })
+    legacy_source_count = 0
+    if source_key:
+        legacy_source_count = database.auth_otp_challenges.count_documents({
+            "source_key": source_key,
+            "created_at": {"$gte": day_ago},
+            "rate_limit_version": {"$exists": False},
+        })
+    if settings.AUTH_OTP_RESEND_SECONDS > 0 and database.auth_otp_challenges.find_one({
+        "destination_key": destination_key,
+        "purpose": purpose,
+        "created_at": {"$gte": now - timedelta(seconds=settings.AUTH_OTP_RESEND_SECONDS)},
+        "rate_limit_version": {"$exists": False},
+    }):
+        raise OtpRateLimited("Please wait before requesting another code.")
+
     code = f"{secrets.randbelow(1_000_000):06d}" if channel == "email" else None
     challenge_id = secrets.token_urlsafe(24)
+    request_id = secrets.token_urlsafe(16)
     expires_at = now + timedelta(minutes=settings.AUTH_OTP_EXPIRY_MINUTES)
     challenge = {
         "_id": challenge_id,
@@ -208,13 +363,73 @@ def request_otp(
         "consumed_at": None,
         "source_key": source_key,
         "delivery_status": "pending" if deliver else "not_sent",
+        "rate_limit_version": 2,
     }
+    if account_id is not None:
+        challenge["account_id"] = str(account_id)
+
+    reservations: list[str] = []
+    try:
+        if settings.AUTH_OTP_RESEND_SECONDS > 0:
+            cooldown_slot = _reserve_rate_limit_slot(
+                database,
+                namespace=_rate_limit_namespace("cooldown", f"{purpose}:{destination_key}"),
+                limit=1,
+                now=now,
+                expires_at=now + timedelta(seconds=settings.AUTH_OTP_RESEND_SECONDS),
+                request_id=request_id,
+            )
+            if cooldown_slot is None:
+                raise OtpRateLimited("Please wait before requesting another code.")
+            reservations.append(cooldown_slot)
+
+        destination_slots = max(
+            0,
+            settings.AUTH_OTP_MAX_PER_DESTINATION_DAY - legacy_destination_count,
+        )
+        destination_slot = _reserve_rate_limit_slot(
+            database,
+            namespace=_rate_limit_namespace("destination-day", destination_key),
+            limit=destination_slots,
+            now=now,
+            expires_at=now + timedelta(hours=24),
+            request_id=request_id,
+        )
+        if destination_slot is None:
+            raise OtpRateLimited("Too many verification attempts. Try again later.")
+        reservations.append(destination_slot)
+
+        if source_key:
+            source_slots = max(0, settings.AUTH_OTP_MAX_PER_IP_DAY - legacy_source_count)
+            source_slot = _reserve_rate_limit_slot(
+                database,
+                namespace=_rate_limit_namespace("source-day", source_key),
+                limit=source_slots,
+                now=now,
+                expires_at=now + timedelta(hours=24),
+                request_id=request_id,
+            )
+            if source_slot is None:
+                raise OtpRateLimited("Too many verification attempts from this network. Try again later.")
+            reservations.append(source_slot)
+    except Exception:
+        _release_rate_limit_slots(
+            database,
+            reservations,
+            request_id=request_id,
+            now=now,
+        )
+        raise
+
     database.auth_otp_challenges.insert_one(challenge)
 
     if deliver:
         try:
             if channel == "sms":
-                _start_twilio_verification(destination, app_hash)
+                provider_verification_sid = _start_twilio_verification(destination, app_hash)
+                delivery_fields = {"delivery_status": "provider_accepted"}
+                if provider_verification_sid:
+                    delivery_fields["provider_verification_sid"] = provider_verification_sid
             else:
                 _send_email(
                     destination,
@@ -224,13 +439,24 @@ def request_otp(
         except OtpProviderNotConfigured:
             database.auth_otp_challenges.update_one({"_id": challenge_id}, {"$set": {"consumed_at": now, "delivery_status": "unavailable"}})
             raise
-        except OtpRateLimited:
-            database.auth_otp_challenges.update_one({"_id": challenge_id}, {"$set": {"consumed_at": now, "delivery_status": "rate_limited"}})
+        except OtpRateLimited as error:
+            database.auth_otp_challenges.update_one(
+                {"_id": challenge_id},
+                {"$set": {"consumed_at": now, "delivery_status": "rate_limited", **_provider_error_fields(error)}},
+            )
             raise
-        except OtpDeliveryFailed:
-            database.auth_otp_challenges.update_one({"_id": challenge_id}, {"$set": {"consumed_at": now, "delivery_status": "failed"}})
+        except OtpDeliveryFailed as error:
+            database.auth_otp_challenges.update_one(
+                {"_id": challenge_id},
+                {"$set": {"consumed_at": now, "delivery_status": "failed", **_provider_error_fields(error)}},
+            )
             raise
-        database.auth_otp_challenges.update_one({"_id": challenge_id}, {"$set": {"delivery_status": "provider_accepted"}})
+        if channel != "sms":
+            delivery_fields = {"delivery_status": "provider_accepted"}
+        database.auth_otp_challenges.update_one(
+            {"_id": challenge_id},
+            {"$set": delivery_fields},
+        )
 
     return {
         "verification_id": challenge_id,
@@ -240,9 +466,19 @@ def request_otp(
     }
 
 
-def verify_otp(database, *, verification_id: str, destination: str, purpose: str, code: str) -> dict:
+def verify_otp(
+    database,
+    *,
+    verification_id: str,
+    destination: str,
+    purpose: str,
+    code: str,
+    account_id: str | None = None,
+) -> dict:
     now = datetime.now(timezone.utc)
-    challenge = database.auth_otp_challenges.find_one({
+    if purpose == "phone_link" and not account_id:
+        raise ValueError("Phone linking verification requires an account.")
+    challenge_query = {
         "_id": verification_id,
         "destination_key": _destination_digest(destination),
         "purpose": purpose,
@@ -250,7 +486,14 @@ def verify_otp(database, *, verification_id: str, destination: str, purpose: str
         "consumed_at": None,
         "delivery_status": "provider_accepted",
         "attempts": {"$lt": settings.AUTH_OTP_MAX_ATTEMPTS},
-    })
+    }
+    if account_id is not None:
+        challenge_query["account_id"] = str(account_id)
+    challenge = database.auth_otp_challenges.find_one_and_update(
+        challenge_query,
+        {"$inc": {"attempts": 1}},
+        return_document=ReturnDocument.BEFORE,
+    )
     if not challenge:
         raise ValueError("Verification code is invalid or expired. Request a new code.")
 
@@ -264,19 +507,22 @@ def verify_otp(database, *, verification_id: str, destination: str, purpose: str
         )
 
     if not valid_code:
-        database.auth_otp_challenges.update_one(
-            {
-                "_id": verification_id,
-                "consumed_at": None,
-                "attempts": {"$lt": settings.AUTH_OTP_MAX_ATTEMPTS},
-            },
-            {"$inc": {"attempts": 1}},
-        )
         raise ValueError("Verification code is invalid or expired. Request a new code.")
 
+    consumed_at = datetime.now(timezone.utc)
+    consume_query = {
+        "_id": verification_id,
+        "destination_key": _destination_digest(destination),
+        "purpose": purpose,
+        "expires_at": {"$gt": consumed_at},
+        "consumed_at": None,
+        "delivery_status": "provider_accepted",
+    }
+    if account_id is not None:
+        consume_query["account_id"] = str(account_id)
     consumed = database.auth_otp_challenges.update_one(
-        {"_id": verification_id, "consumed_at": None, "attempts": {"$lt": settings.AUTH_OTP_MAX_ATTEMPTS}},
-        {"$set": {"consumed_at": now}},
+        consume_query,
+        {"$set": {"consumed_at": consumed_at}},
     )
     if consumed.modified_count != 1:
         raise ValueError("Verification code is invalid or expired. Request a new code.")

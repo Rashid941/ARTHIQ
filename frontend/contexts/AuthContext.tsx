@@ -31,6 +31,7 @@ import {
 } from "../services/session";
 import { useOtpListener } from "../services/otpListener";
 import { clearAuthFlow } from "../services/authFlow";
+import type { OtpListenerMode, OtpListenerRuntimeDiagnostic } from "../services/otpListenerStatus";
 
 type LogoutNotice =
   | "restoration-block-unconfirmed"
@@ -48,9 +49,12 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   prepareOtpListener: (channel: "sms" | "email") => Promise<string | null>;
+  diagnoseOtpListener: () => Promise<OtpListenerRuntimeDiagnostic>;
   stopOtpListener: () => void;
   otpCode: string | null;
+  otpListenerMode: OtpListenerMode;
   otpListenerStatus: string;
+  otpListenerFallbackUsed: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -61,9 +65,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const {
     prepareOtpListener,
+    diagnoseOtpListener,
     stopOtpListener,
     otpCode,
+    otpListenerMode,
     otpListenerStatus,
+    otpListenerFallbackUsed,
   } = useOtpListener();
 
   const establishSession = useCallback(async (tokens: AuthTokenResponse, rememberMe: boolean) => {
@@ -205,9 +212,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logout,
       refreshUser,
       prepareOtpListener,
+      diagnoseOtpListener,
       stopOtpListener,
       otpCode,
+      otpListenerMode,
       otpListenerStatus,
+      otpListenerFallbackUsed,
     }}>
       {children}
     </AuthContext.Provider>

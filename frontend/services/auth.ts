@@ -70,7 +70,7 @@ export interface OtpRequestResult {
   verification_id: string;
   expires_in: number;
   resend_after: number;
-  delivery_status: "provider_accepted" | "not_sent";
+  delivery_status?: "provider_accepted" | "not_sent";
   message: string;
 }
 
@@ -78,6 +78,25 @@ export interface OtpVerifyResult extends Partial<AuthTokenResponse> {
   verified: boolean;
   password_reset?: boolean;
   phone_verification_token?: string;
+}
+
+export interface PhoneLinkRequestResult {
+  verification_id: string;
+  expires_in: number;
+  resend_after: number;
+  delivery_status: "provider_accepted" | "not_sent";
+  message: string;
+}
+
+export interface PhoneLinkVerifyResult {
+  verified: boolean;
+  phone_verified: boolean;
+  phone_masked: string;
+}
+
+export function isE164PhoneShape(value: string): boolean {
+  const compact = value.trim().replace(/[\s().-]/g, "");
+  return /^\+[1-9]\d{7,14}$/.test(compact);
 }
 
 function sessionTransport(): "native" | "cookie" {
@@ -159,6 +178,46 @@ export async function verifyOtp(input: {
       ...(input.newPassword ? { new_password: input.newPassword } : {}),
     }),
   });
+}
+
+export async function requestPhoneLinkCode(
+  phone: string,
+  appHash: string | undefined,
+  token: string,
+): Promise<PhoneLinkRequestResult> {
+  return apiRequest<PhoneLinkRequestResult>(
+    "/api/auth/phone/link/request",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        phone: phone.trim(),
+        ...(appHash ? { app_hash: appHash } : {}),
+      }),
+    },
+    token,
+  );
+}
+
+export async function verifyPhoneLinkCode(
+  input: {
+    verificationId: string;
+    phone: string;
+    code: string;
+  },
+  token: string,
+): Promise<PhoneLinkVerifyResult> {
+  return apiRequest<PhoneLinkVerifyResult>(
+    "/api/auth/phone/link/verify",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        verification_id: input.verificationId,
+        phone: input.phone.trim(),
+        code: input.code,
+      }),
+    },
+    token,
+  );
 }
 
 export async function logoutAuthSession(refreshToken?: string | null): Promise<void> {

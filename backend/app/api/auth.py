@@ -1,3 +1,5 @@
+import logging
+import secrets
 from bson import ObjectId
 from bson.errors import InvalidId
 from datetime import datetime, timezone
@@ -17,6 +19,12 @@ from app.services.otp_service import (
     request_otp,
     verify_otp,
 )
+from app.services.phone_link_service import (
+    PhoneLinkAccountUnavailable,
+    PhoneLinkConflict,
+    request_phone_link_code,
+    verify_phone_link_code,
+)
 from app.services.session_service import (
     auth_session_is_active,
     create_auth_session,
@@ -28,6 +36,8 @@ from app.schemas.auth import (
     LoginRequest,
     OtpRequest,
     OtpVerifyRequest,
+    PhoneLinkRequest,
+    PhoneLinkVerifyRequest,
     RefreshTokenRequest,
     RegisterRequest,
     RegisterResponse,
@@ -37,6 +47,17 @@ from app.schemas.auth import (
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
+logger = logging.getLogger(__name__)
+
+
+def _password_reset_acknowledgement(result: dict | None = None) -> dict:
+    result = result or {}
+    return {
+        "verification_id": result.get("verification_id") or secrets.token_urlsafe(24),
+        "expires_in": result.get("expires_in", settings.AUTH_OTP_EXPIRY_MINUTES * 60),
+        "resend_after": result.get("resend_after", settings.AUTH_OTP_RESEND_SECONDS),
+        "message": "If this email belongs to an active ARTHIQ account, a password reset code has been requested.",
+    }
 
 
 def get_current_user_id(
@@ -188,17 +209,76 @@ def request_auth_otp(data: OtpRequest, request: Request, database=Depends(get_da
             app_hash=data.app_hash or settings.AUTH_OTP_SMS_APP_HASH,
             deliver=deliver,
         )
-        if data.purpose == "password_reset":
-            message = "If this email belongs to an active account, a password reset code has been requested."
-        elif data.purpose == "login":
-            message = "If this is a verified ARTHIQ mobile number, a sign-in code has been requested."
-        elif result["delivery_status"] == "provider_accepted":
-            message = "The verification provider accepted the code request. Check your messages."
-        else:
-            message = "No verification message was sent. Check the account details and try again."
-        return {**result, "message": message}
+    except (OtpRateLimited, OtpProviderNotConfigured, OtpDeliveryFailed) as error:
+        if data.purpose != "password_reset":
+            raise _provider_http_error(error)
+        logger.warning("Password reset request could not be completed (%s).", type(error).__name__)
+        return _password_reset_acknowledgement()
+
+    if data.purpose == "password_reset":
+        return _password_reset_acknowledgement(result)
+    if data.purpose == "login":
+        message = "If this is a verified ARTHIQ mobile number, a sign-in code has been requested."
+    elif result["delivery_status"] == "provider_accepted":
+        message = "The verification provider accepted the code request. Check your messages."
+    else:
+        message = "No verification message was sent. Check the account details and try again."
+    return {**result, "message": message}
+
+
+@router.post("/phone/link/request")
+def request_phone_link(
+    data: PhoneLinkRequest,
+    request: Request,
+    current_user_id: ObjectId = Depends(get_current_user_id),
+    database=Depends(get_database),
+):
+    try:
+        result = request_phone_link_code(
+            database,
+            user_id=current_user_id,
+            phone=data.phone,
+            source_ip=request.client.host if request.client else None,
+            app_hash=data.app_hash or settings.AUTH_OTP_SMS_APP_HASH,
+        )
+    except PhoneLinkConflict as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
+    except PhoneLinkAccountUnavailable as error:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error))
     except (OtpRateLimited, OtpProviderNotConfigured, OtpDeliveryFailed) as error:
         raise _provider_http_error(error)
+
+    return {
+        "verification_id": result["verification_id"],
+        "expires_in": result["expires_in"],
+        "resend_after": result["resend_after"],
+        "delivery_status": result["delivery_status"],
+        "message": "The verification request was accepted. Check your SMS messages.",
+    }
+
+
+@router.post("/phone/link/verify")
+def verify_phone_link(
+    data: PhoneLinkVerifyRequest,
+    current_user_id: ObjectId = Depends(get_current_user_id),
+    database=Depends(get_database),
+):
+    try:
+        return verify_phone_link_code(
+            database,
+            user_id=current_user_id,
+            verification_id=data.verification_id,
+            phone=data.phone,
+            code=data.code,
+        )
+    except PhoneLinkConflict as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
+    except PhoneLinkAccountUnavailable as error:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error))
+    except (OtpRateLimited, OtpProviderNotConfigured, OtpDeliveryFailed) as error:
+        raise _provider_http_error(error)
+    except ValueError as error:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
 
 
 @router.post("/otp/verify")

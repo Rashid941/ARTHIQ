@@ -2,6 +2,7 @@ import type { AuthFlowState } from "../authFlow";
 import {
   clearAuthFlow,
   formatOtpCountdown,
+  getOtpFlowDeliveryStatus,
   resendSecondsRemaining,
   setAuthFlow,
   updateAuthFlow,
@@ -24,6 +25,22 @@ describe("OTP resend countdown", () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date("2026-12-07T00:00:00.000Z"));
     clearAuthFlow();
+  });
+
+  describe("OTP request privacy state", () => {
+    it.each([
+      ["provider_accepted", "request_accepted"],
+      ["not_sent", "request_accepted"],
+      [undefined, "request_accepted"],
+    ] as const)("does not expose reset delivery state %s", (status, expected) => {
+      expect(getOtpFlowDeliveryStatus("password_reset", status)).toBe(expected);
+    });
+
+    it("preserves provider delivery outcomes for non-reset flows", () => {
+      expect(getOtpFlowDeliveryStatus("login", "provider_accepted")).toBe("provider_accepted");
+      expect(getOtpFlowDeliveryStatus("login", "not_sent")).toBe("not_sent");
+      expect(getOtpFlowDeliveryStatus("login", undefined)).toBeNull();
+    });
   });
 
   afterEach(() => {

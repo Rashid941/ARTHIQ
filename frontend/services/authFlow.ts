@@ -1,4 +1,4 @@
-import type { OtpChannel, OtpPurpose, RegisterPayload } from "./auth";
+import type { OtpChannel, OtpPurpose, OtpRequestResult, RegisterPayload } from "./auth";
 
 export type AuthFlowState = {
   verificationId: string | null;
@@ -9,12 +9,20 @@ export type AuthFlowState = {
   rememberMe: boolean;
   resendAfter: number;
   resendAvailableAt?: number;
-  deliveryStatus: "provider_accepted" | "not_sent";
+  deliveryStatus: "provider_accepted" | "not_sent" | "request_accepted";
   message: string;
   signupDraft?: RegisterPayload;
 };
 
 let currentFlow: AuthFlowState | null = null;
+
+export function getOtpFlowDeliveryStatus(
+  purpose: OtpPurpose,
+  deliveryStatus: OtpRequestResult["delivery_status"],
+): AuthFlowState["deliveryStatus"] | null {
+  if (purpose === "password_reset") return "request_accepted";
+  return deliveryStatus ?? null;
+}
 
 export function setAuthFlow(flow: AuthFlowState): AuthFlowState {
   currentFlow = {

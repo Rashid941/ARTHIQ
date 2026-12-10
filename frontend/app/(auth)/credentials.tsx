@@ -13,19 +13,10 @@ import { AuthButton, AuthCheckbox, AuthField, AuthLink } from "../../components/
 import { AuthText } from "../../components/auth/AuthText";
 import { useAuthTheme } from "../../components/auth/AuthTheme";
 import { useAuth } from "../../contexts/AuthContext";
-import { clearAuthFlow, setAuthFlow } from "../../services/authFlow";
+import { clearAuthFlow, getOtpFlowDeliveryStatus, setAuthFlow } from "../../services/authFlow";
 import { OtpChannel, OtpPurpose, RegisterPayload, requestOtp } from "../../services/auth";
 import { apiRequest } from "../../services/api";
-
-type Country = { name: string; code: string; flag: string };
-const COUNTRIES: Country[] = [
-  { name: "India", code: "+91", flag: "🇮🇳" },
-  { name: "United States", code: "+1", flag: "🇺🇸" },
-  { name: "United Kingdom", code: "+44", flag: "🇬🇧" },
-  { name: "United Arab Emirates", code: "+971", flag: "🇦🇪" },
-  { name: "Canada", code: "+1", flag: "🇨🇦" },
-  { name: "Australia", code: "+61", flag: "🇦🇺" },
-];
+import { PHONE_COUNTRIES, type PhoneCountry } from "../../services/phoneCountries";
 
 function PhoneEntry({
   country,
@@ -33,8 +24,8 @@ function PhoneEntry({
   phone,
   setPhone,
 }: {
-  country: Country;
-  setCountry: (country: Country) => void;
+  country: PhoneCountry;
+  setCountry: (country: PhoneCountry) => void;
   phone: string;
   setPhone: (value: string) => void;
 }) {
@@ -70,7 +61,7 @@ function PhoneEntry({
         <Pressable style={styles.modalScrim} onPress={() => setOpen(false)}>
           <View style={[styles.countryModal, { backgroundColor: colors.surface }]}>
             <AuthText variant="title" style={styles.countryTitle}>Choose your country</AuthText>
-            {COUNTRIES.map((item, index) => (
+            {PHONE_COUNTRIES.map((item, index) => (
               <Pressable
                 key={`${item.name}-${item.code}-${index}`}
                 onPress={() => { setCountry(item); setOpen(false); }}
@@ -89,7 +80,7 @@ function PhoneEntry({
 
 export default function CredentialsScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ method?: string; flow?: string; reset?: string }>();
+  const params = useLocalSearchParams<{ method?: string; flow?: string; reset?: string; email?: string }>();
   const method = params.method === "mobile" ? "mobile" : "email";
   const flow = params.flow === "signup" ? "signup" : "login";
   const isSignup = flow === "signup";
@@ -101,9 +92,9 @@ export default function CredentialsScreen() {
   const [ownerName, setOwnerName] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [businessType, setBusinessType] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(params.email ?? "");
   const [phone, setPhone] = useState("");
-  const [country, setCountry] = useState<Country>(COUNTRIES[0]);
+  const [country, setCountry] = useState<PhoneCountry>(PHONE_COUNTRIES[0]);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -114,6 +105,10 @@ export default function CredentialsScreen() {
   const [error, setError] = useState("");
   const [serverStatus, setServerStatus] = useState<"checking" | "connected" | "failed">("checking");
   const [serverError, setServerError] = useState("");
+
+  useEffect(() => {
+    if (params.email) setEmail(params.email);
+  }, [params.email]);
 
   const title = isSignup ? "Create your account." : isMobileLogin ? "Sign in with mobile." : "Sign in to ARTHIQ.";
   const subtitle = isSignup
@@ -151,7 +146,8 @@ export default function CredentialsScreen() {
   const beginOtp = async (destination: string, channel: OtpChannel, purpose: OtpPurpose, signupDraft?: RegisterPayload, countryCode?: string) => {
     const appHash = await prepareOtpListener(channel);
     const requested = await requestOtp(destination, channel, purpose, appHash ?? undefined);
-    if (requested.delivery_status !== "provider_accepted") {
+    const deliveryStatus = getOtpFlowDeliveryStatus(purpose, requested.delivery_status);
+    if (!deliveryStatus || deliveryStatus === "not_sent") {
       throw new Error("The verification provider did not accept this code request. Try again.");
     }
     setAuthFlow({
@@ -162,7 +158,7 @@ export default function CredentialsScreen() {
       purpose,
       rememberMe,
       resendAfter: requested.resend_after,
-      deliveryStatus: requested.delivery_status,
+      deliveryStatus,
       message: requested.message,
       ...(signupDraft ? { signupDraft } : {}),
     });
