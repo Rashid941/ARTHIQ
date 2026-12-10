@@ -232,7 +232,7 @@ export function AuthShell({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   safe: { flex: 1 },
-  page: { flexGrow: 1, paddingHorizontal: 22, paddingVertical: 18 },
+  page: { flexGrow: 1, paddingHorizontal: 22, paddingVertical: 14 },
   compactPage: { paddingVertical: 8 },
   desktopPage: { justifyContent: "center", paddingHorizontal: 28, paddingVertical: 28, minHeight: "100%" },
   shell: { flexGrow: 1, width: "100%", maxWidth: 480, alignSelf: "center" },
