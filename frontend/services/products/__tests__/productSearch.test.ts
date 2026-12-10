@@ -1,4 +1,9 @@
 import { filterProducts, findProductByBarcode } from "../productSearch";
+import {
+  getBarcodeFormatLabel,
+  normalizeScannedBarcode,
+  summarizeBarcodeDecode,
+} from "../barcode";
 
 const products = [
   { id: "1", name: "Cotton Shirt", sku: "SHIRT-01", barcode: "8901234567890" },
@@ -16,5 +21,34 @@ describe("product search", () => {
     expect(findProductByBarcode(products, " 8901234567890 ")?.id).toBe("1");
     expect(findProductByBarcode(products, "890123456789")).toBeUndefined();
     expect(findProductByBarcode(products, "")).toBeUndefined();
+  });
+
+  it("compares case-sensitive barcode data without changing leading zeroes", () => {
+    const records = [
+      { id: "lower", name: "Lower", barcode: "Code128-aB01" },
+      { id: "upper", name: "Upper", barcode: "Code128-Ab01" },
+    ];
+    expect(findProductByBarcode(records, "Code128-aB01")?.id).toBe("lower");
+    expect(findProductByBarcode(records, "Code128-AB01")).toBeUndefined();
+    expect(normalizeScannedBarcode(" 00123AB ")).toBe("00123AB");
+  });
+
+  it("rejects empty, overlong, and control-character barcode payloads", () => {
+    expect(normalizeScannedBarcode("  ")).toBeNull();
+    expect(normalizeScannedBarcode("x".repeat(101))).toBeNull();
+    expect(normalizeScannedBarcode("123\n456")).toBeNull();
+    expect(getBarcodeFormatLabel("code128")).toBe("CODE128");
+    expect(getBarcodeFormatLabel("unknown")).toBe("OTHER");
+  });
+
+  it("returns format-only metadata without retaining the decoded value", () => {
+    const summary = summarizeBarcodeDecode("code128", "  Device-ID-123  ");
+    expect(summary).toEqual({ format: "CODE128", length: 13, decoded: true });
+    expect(Object.keys(summary)).toEqual(["format", "length", "decoded"]);
+    expect(summarizeBarcodeDecode("code128", "123\n456")).toEqual({
+      format: "CODE128",
+      length: null,
+      decoded: false,
+    });
   });
 });

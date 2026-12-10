@@ -13,6 +13,10 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { apiRequest } from "../../services/api";
 import { getStoredAccessToken } from "../../services/session";
 import { filterProducts, findProductByBarcode } from "../../services/products/productSearch";
+import {
+  normalizeScannedBarcode,
+  PRODUCT_BARCODE_TYPES,
+} from "../../services/products/barcode";
 import { radius, spacing } from "../../theme/spacing";
 
 type Product = { id: string; name: string; sku?: string | null; barcode?: string | null; selling_price: number; tax_rate?: number; is_active?: boolean };
@@ -155,7 +159,11 @@ export default function NewSaleScreen() {
   const handleBarcodeScanned = ({ data }: { data: string }) => {
     if (!data?.trim() || barcodeHandled.current) return;
     barcodeHandled.current = true;
-    const scannedCode = data.trim();
+    const scannedCode = normalizeScannedBarcode(data);
+    if (!scannedCode) {
+      setError("The scanned barcode is unreadable or unsupported. Close and reopen the scanner to try again.");
+      return;
+    }
     const matchedProduct = findProductByBarcode(products, scannedCode);
     setScannerOpen(false);
     setProductSearch(scannedCode);
@@ -385,7 +393,7 @@ export default function NewSaleScreen() {
           {cameraPermission?.granted ? <CameraView
             style={StyleSheet.absoluteFill}
             facing="back"
-            barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "code39", "qr"] }}
+            barcodeScannerSettings={{ barcodeTypes: [...PRODUCT_BARCODE_TYPES] }}
             onBarcodeScanned={handleBarcodeScanned}
           /> : <View style={styles.cameraPermission}>
             <MaterialCommunityIcons name="camera-outline" size={42} color={colors.primary} />

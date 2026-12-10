@@ -14,6 +14,7 @@ from app.schemas.product import (
 from app.services.product_service import (
     create_product,
     list_products,
+    normalize_barcode,
     update_product,
     soft_delete_product,
 )
@@ -178,6 +179,7 @@ def create_business_product(
 def get_business_products(
     business_id: str,
     search: str | None = Query(default=None, max_length=100),
+    barcode: str | None = Query(default=None, max_length=100),
     category: str | None = Query(default=None, max_length=100),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
@@ -191,14 +193,26 @@ def get_business_products(
         "products:view",
     )
 
-    return list_products(
-        database=database,
-        business_id=business_object_id,
-        search=search,
-        category=category,
-        page=page,
-        page_size=page_size,
-    )
+    try:
+        normalized_barcode = (
+            normalize_barcode(barcode, allow_empty=False)
+            if barcode is not None
+            else None
+        )
+        return list_products(
+            database=database,
+            business_id=business_object_id,
+            search=search,
+            category=category,
+            page=page,
+            page_size=page_size,
+            barcode=normalized_barcode,
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        )
 
 
 # ==================================================

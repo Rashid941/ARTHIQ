@@ -32,6 +32,24 @@ def serialize_product(product):
     }
 
 
+def normalize_barcode(value, *, allow_empty=True):
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("Barcode must be text.")
+
+    normalized = value.strip()
+    if not normalized:
+        if allow_empty:
+            return None
+        raise ValueError("Barcode cannot be empty.")
+    if len(normalized) > 100:
+        raise ValueError("Barcode must be 100 characters or fewer.")
+    if any(ord(character) < 32 or ord(character) == 127 for character in normalized):
+        raise ValueError("Barcode cannot contain control characters.")
+    return normalized
+
+
 # ==================================================
 # NORMALIZATION
 # ==================================================
@@ -54,14 +72,8 @@ def normalize_product_data(data):
 
         normalized["sku"] = value or None
 
-    # Barcode: trim spaces, preserve original digits/format.
     if "barcode" in normalized:
-        value = normalized["barcode"]
-
-        if value is not None:
-            value = value.strip()
-
-        normalized["barcode"] = value or None
+        normalized["barcode"] = normalize_barcode(normalized["barcode"])
 
     for field in ("category", "description", "unit"):
         if field in normalized and normalized[field] is not None:
@@ -186,6 +198,7 @@ def list_products(
     category=None,
     page=1,
     page_size=20,
+    barcode=None,
 ):
     query = {
         "business_id": business_id,
@@ -200,6 +213,9 @@ def list_products(
             {"sku": {"$regex": safe_search, "$options": "i"}},
             {"barcode": {"$regex": safe_search, "$options": "i"}},
         ]
+
+    if barcode is not None:
+        query["barcode"] = normalize_barcode(barcode, allow_empty=False)
 
     if category:
         query["category"] = category.strip()

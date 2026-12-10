@@ -15,7 +15,7 @@ export function filterProducts<T extends ProductSearchRecord>(products: T[], que
 }
 
 export function findProductByBarcode<T extends ProductSearchRecord>(products: T[], barcode: string): T | undefined {
-  const normalizedBarcode = barcode.trim().toLocaleLowerCase();
+  const normalizedBarcode = barcode.trim();
   if (!normalizedBarcode) return undefined;
-  return products.find((product) => product.barcode?.trim().toLocaleLowerCase() === normalizedBarcode);
+  return products.find((product) => product.barcode?.trim() === normalizedBarcode);
 }
